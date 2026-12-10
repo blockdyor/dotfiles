@@ -1,60 +1,170 @@
 # Omarchy Dotfiles
 
-Personal Omarchy Linux configuration managed with [GNU Stow](https://www.gnu.org/software/stow/).
+Personal [Omarchy](https://omarchy.org/) Linux configuration managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
-## Packages Included
+## How It Works
 
-| Package | Contents |
-|---------|----------|
-| `hypr` | Hyprland config (`~/.config/hypr/`) — bindings, input, look & feel, monitors, autostart, idle |
+Every folder like `hypr/`, `omarchy/`, or `shell/` mirrors the layout of your home directory (`~`). GNU Stow creates symlinks from `~` and `~/.config/` pointing into `~/dotfiles/`, so:
+
+- Editing `~/.config/hypr/bindings.lua` actually edits `~/dotfiles/hypr/.config/hypr/bindings.lua`.
+- Git automatically sees your changes and tracks their full history.
+- `.stowrc` sets `--target=~` and `--no-folding`, so Stow always symlinks **individual files** and never turns whole directories like `~/.config/omarchy/` or `~/.local/share/applications/` into symlinks (keeping Omarchy's generated theme files, caches, and plugin repos out of Git).
+
+---
+
+## What's Included
+
+| Package / Folder | Contents |
+|------------------|----------|
+| `hypr` | Hyprland config (`~/.config/hypr/`) — keybindings, input, look & feel, monitors, autostart, idle, hyprsunset |
 | `omarchy` | Omarchy shell (`shell.json`), branding, defaults, menu extensions, hooks, templates |
-| `shell` | `~/.bashrc`, `~/.bash_profile`, `~/.zshrc`, `~/.zprofile`, `~/.XCompose`, `starship.toml` |
+| `shell` | `~/.bashrc`, `~/.bash_profile`, `~/.zshrc`, `~/.zprofile`, `~/.XCompose`, `~/.config/starship.toml` |
 | `git` | `~/.config/git/config` |
 | `terminals` | `alacritty`, `foot`, `ghostty`, `kitty`, `tmux` |
 | `tools` | `btop` (`btop.conf`), `lazygit` |
-| `nvim` | Neovim config (excluding Omarchy's dynamic `theme.lua` symlink) |
-| `webapps` | `~/.config/mimeapps.list` and custom web app `.desktop` launchers |
-| `packages/` | Exported official Arch/Omarchy packages, AUR packages, and Omarchy plugin Git URLs |
+| `nvim` | Neovim config (Omarchy's dynamic `lua/plugins/theme.lua` symlink is intentionally left unmanaged) |
+| `webapps` | `~/.config/mimeapps.list` and custom web app `.desktop` launchers in `~/.local/share/applications/` |
+| `packages/` | Exported lists of official Arch/Omarchy packages, AUR packages, and Omarchy plugin Git URLs |
+| `scripts/` | Helper scripts (`export-lists.sh` and `restore.sh`) |
 
-`.stowrc` sets `--target=~` and `--no-folding`, so Stow always symlinks individual files and never folds directories like `~/.config/omarchy/` or `~/.local/share/applications/` into this repo.
+---
 
-## Day-to-Day Usage
+## Day-to-Day Backup
 
-Because your live configs are symlinked into `~/dotfiles`, edits you make normally are tracked automatically:
+Whenever you change settings or install new packages, web apps, or Omarchy plugins:
 
 ```bash
 cd ~/dotfiles
-./scripts/export-lists.sh   # Refresh package & plugin lists
+
+# 1. Refresh your installed Arch/AUR package lists and Omarchy plugin URLs
+./scripts/export-lists.sh
+
+# 2. Review what changed (double-check no secrets slipped in!)
 git status
 git diff
+
+# 3. Commit and push to GitHub
 git add -A
-git commit -m "Update configs"
+git commit -m "Update dotfiles"
 git push
 ```
 
-> **Note:** If an Omarchy command or GUI rewrites a file atomically (replacing its symlink with a regular file, e.g. `shell.json`), pull the updated file back into the repo with:
-> ```bash
-> cd ~/dotfiles && stow --adopt omarchy
-> ```
+### If an Omarchy tool or GUI overwrites a symlink
+Some tools update a file by replacing it with a fresh copy (turning the symlink back into a regular file — for example, `~/.config/omarchy/shell.json` after changing bar settings). If your edits don't show up in `git status`, re-adopt the file into `~/dotfiles`:
 
-## Restore on a New Omarchy Machine
+```bash
+cd ~/dotfiles
+stow --adopt omarchy
+git diff
+git add -A && git commit -m "Update shell.json" && git push
+```
 
+### Adding a new config file or web app
+1. Move the file into the matching package under `~/dotfiles/`, keeping its path relative to `~`:
+   ```bash
+   # Example: tracking a new web app launcher
+   mv ~/.local/share/applications/MyApp.desktop ~/dotfiles/webapps/.local/share/applications/
+   ```
+2. Re-stow that package to recreate the symlink:
+   ```bash
+   cd ~/dotfiles
+   stow webapps
+   ```
+3. Commit and push:
+   ```bash
+   git add -A && git commit -m "Add MyApp web app" && git push
+   ```
+
+---
+
+## Syncing Across Multiple Computers
+
+To pull the latest changes onto another computer that already uses this repo:
+
+```bash
+cd ~/dotfiles
+git pull
+
+# Restow all packages (picks up any newly added files)
+stow -R hypr omarchy shell git terminals tools nvim webapps
+
+# Reload Hyprland and the Omarchy shell
+hyprctl reload
+omarchy restart shell
+```
+
+---
+
+## Restoring on a Fresh Omarchy Machine
+
+### 1. Install GNU Stow and clone this repo
 ```bash
 omarchy pkg add stow
 git clone https://github.com/blockdyor/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-
-# Stow desired packages (back up any conflicting default files first, or use --adopt then git checkout)
-stow hypr omarchy shell git terminals tools nvim webapps
 ```
 
-> **Tip:** If the new computer has different monitors, edit `~/.config/hypr/monitors.lua` after restoring (or skip stowing `monitors.lua`).
+### 2. Stow your config packages
+Run the helper script (or `stow` directly):
+```bash
+./scripts/restore.sh
+```
 
-To also reinstall packages and Omarchy shell plugins:
+> **Handling conflicts on a fresh install:** A brand-new Omarchy install already comes with default files at `~/.config/hypr/`, `~/.config/omarchy/shell.json`, `~/.bashrc`, etc. If `stow` refuses to overwrite existing files, you can replace them with your GitHub versions in two commands:
+> ```bash
+> cd ~/dotfiles
+> stow --adopt hypr omarchy shell git terminals tools nvim webapps
+> git checkout -- .
+> ```
+> *(`--adopt` moves the stock defaults into `~/dotfiles` and creates the symlinks; `git checkout -- .` immediately restores your saved versions from Git.)*
+
+> **Different monitors?** If the new computer has different displays, edit `~/.config/hypr/monitors.lua` after restoring so it matches that machine's hardware.
+
+### 3. Apply Hyprland and shell settings
+```bash
+hyprctl reload
+omarchy restart shell
+```
+
+### 4. Reinstall packages and Omarchy shell plugins (optional)
+```bash
+cd ~/dotfiles
+
+# Official Arch & Omarchy repo packages
+xargs -a packages/pkglist-official.txt omarchy pkg add
+
+# AUR packages
+xargs -a packages/pkglist-aur.txt omarchy pkg aur add
+
+# Omarchy shell plugins
+while read -r url; do
+  [[ -n "$url" ]] && omarchy plugin add "$url"
+done < packages/omarchy-plugins.txt
+```
+
+*(To copy AI coding-agent logins from an old Omarchy machine to a new one without putting tokens in Git, use `omarchy agent account copy <ssh-host>`.)*
+
+---
+
+## Unstowing (Removing Symlinks)
+
+To remove the symlinks created by any package without deleting the files inside `~/dotfiles`:
 
 ```bash
 cd ~/dotfiles
-xargs -a packages/pkglist-official.txt omarchy pkg add
-xargs -a packages/pkglist-aur.txt omarchy pkg aur add
-while read -r url; do omarchy plugin add "$url"; done < packages/omarchy-plugins.txt
+stow -D <package>   # e.g. stow -D terminals
+```
+
+---
+
+## Security & Privacy
+
+Because this repository is **public**, never commit sensitive data:
+- No SSH private keys (`~/.ssh/`) or GPG private keys (`~/.gnupg/`)
+- No API keys, OAuth tokens, passwords, or browser profiles
+- Always check `git diff` before pushing
+
+To make the repository private at any time:
+```bash
+gh repo edit blockdyor/dotfiles --visibility private
 ```
