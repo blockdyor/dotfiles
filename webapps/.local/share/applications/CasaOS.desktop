@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=CasaOS
+Comment=CasaOS
+Exec=omarchy-launch-webapp http://192.168.178.102/#/
+StartupWMClass=chrome-192.168.178.102__-Default
+Terminal=false
+Type=Application
+Icon=casaos
+StartupNotify=true

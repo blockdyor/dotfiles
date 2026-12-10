@@ -1,0 +1,112 @@
+{
+  "bar": {
+    "background": "glassy",
+    "layout": {
+      "center": [
+        {
+          "birthYear": 1989,
+          "format": "dddd HH:mm",
+          "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "omarchy.clock",
+          "lifeExpectancy": 90,
+          "verticalFormat": "HH\n—\nmm"
+        }
+      ],
+      "centerBegin": [
+        {
+          "id": "omarchy.indicators"
+        },
+        {
+          "id": "njpatel.omapager",
+          "showCountdown": true
+        }
+      ],
+      "centerEnd": [
+        {
+          "cities": [
+            {
+              "name": "Rome",
+              "zone": "Europe/Rome"
+            },
+            {
+              "lat": 22.61626,
+              "lon": 120.31333,
+              "name": "Kaohsiung City",
+              "region": "Kaohsiung, TW",
+              "zone": "Asia/Taipei"
+            }
+          ],
+          "id": "omarchy.elsewhen"
+        },
+        {
+          "id": "omarchy.weather"
+        },
+        {
+          "id": "omarchy.system-update"
+        }
+      ],
+      "left": [
+        {
+          "id": "omarchy.menu"
+        },
+        {
+          "id": "omarchy.workspaces"
+        }
+      ],
+      "right": [
+        {
+          "id": "omarchy.tray"
+        },
+        {
+          "id": "omarchy.keyboard-layout"
+        },
+        {
+          "checkSchedule": "Every 12 hours",
+          "id": "io.github.saiiiiiph.update-center"
+        },
+        {
+          "id": "omarchy.dropbox"
+        },
+        {
+          "id": "omarchy.agents"
+        },
+        {
+          "id": "omarchy.bluetooth"
+        },
+        {
+          "id": "omarchy.network"
+        },
+        {
+          "id": "omarchy.mv7plus"
+        },
+        {
+          "id": "omarchy.audio"
+        },
+        {
+          "id": "omarchy.monitor"
+        },
+        {
+          "id": "omarchy.power"
+        }
+      ],
+      "tray": []
+    },
+    "position": "top"
+  },
+  "disabledPlugins": [
+    "omarchy.notifications"
+  ],
+  "dock": {
+    "visibility": "off"
+  },
+  "idle": {
+    "lock": 999999,
+    "screensaver": 999999
+  },
+  "plugins": [
+    {
+      "id": "chispes.agent-gemini"
+    }
+  ],
+  "version": 1
+}

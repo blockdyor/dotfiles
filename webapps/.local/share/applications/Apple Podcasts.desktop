@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Apple Podcasts
+Comment=Apple Podcasts
+Exec=omarchy-launch-webapp "https://podcasts.apple.com/tw/home"
+StartupWMClass=chrome-podcasts.apple.com__tw_home-Default
+Terminal=false
+Type=Application
+Icon=apple-podcasts
+StartupNotify=true

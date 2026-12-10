@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Stacker News
+Comment=Stacker News
+Exec=omarchy-launch-webapp https://stacker.news/
+StartupWMClass=chrome-stacker.news__-Default
+Terminal=false
+Type=Application
+Icon=stacker-news
+StartupNotify=true

@@ -1,0 +1,11 @@
+https://github.com/brianblakely/omarchy-plugins.git
+https://github.com/Chispes/omarchy-agent-gemini.git
+https://github.com/edbron/omarchy-cloud-drives.git
+https://github.com/fross100/omaplug.git
+https://github.com/iuliansafta/omarchy-apple-music.git
+https://github.com/jampick/omarchy-update-review.git
+https://github.com/jankeesvw/omarchy-notification-center.git
+https://github.com/jankeesvw/omarchy-time-machine.git
+https://github.com/Meenun-123/omarchy-plugin-manager.git
+https://github.com/njpatel/omapager.git
+https://github.com/Saiiiiiph/update-center.git

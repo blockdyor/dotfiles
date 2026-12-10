@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Proton Drive
+Comment=Proton Drive
+Exec=omarchy-launch-webapp https://drive.proton.me/
+StartupWMClass=chrome-drive.proton.me__-Default
+Terminal=false
+Type=Application
+Icon=proton-drive
+StartupNotify=true

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PACKAGES=(hypr omarchy shell git terminals tools nvim webapps)
+
+if ! command -v stow >/dev/null 2>&1; then
+  echo "Installing GNU Stow..."
+  omarchy pkg add stow
+fi
+
+echo "Stowing packages: ${PACKAGES[*]}"
+echo "Tip: If a fresh Omarchy install already has default files at these paths,"
+echo "back them up first or run: stow --adopt <package> && git checkout -- ."
+cd "$REPO_DIR"
+stow -v "${PACKAGES[@]}"
+
+echo ""
+echo "Optional next steps on a new machine:"
+echo "  1. Reload Hyprland & shell: hyprctl reload && omarchy restart shell"
+echo "  2. Reinstall official packages: xargs -a packages/pkglist-official.txt omarchy pkg add"
+echo "  3. Reinstall AUR packages:      xargs -a packages/pkglist-aur.txt omarchy pkg aur add"
+echo "  4. Reinstall Omarchy plugins:   while read -r url; do omarchy plugin add \"\$url\"; done < packages/omarchy-plugins.txt"

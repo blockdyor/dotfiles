@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Plex
+Comment=Plex
+Exec=omarchy-launch-webapp https://app.plex.tv/desktop/#!/
+StartupWMClass=chrome-app.plex.tv__desktop_-Default
+Terminal=false
+Type=Application
+Icon=plex
+StartupNotify=true

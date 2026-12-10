@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=TradingView
+Comment=TradingView
+Exec=omarchy-launch-webapp https://www.tradingview.com/chart/
+StartupWMClass=chrome-www.tradingview.com__chart_-Default
+Terminal=false
+Type=Application
+Icon=tradingview
+StartupNotify=true

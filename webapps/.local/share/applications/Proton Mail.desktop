@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Proton Mail
+Comment=Proton Mail
+Exec=omarchy-launch-webapp https://mail.proton.me/u/1/inbox
+StartupWMClass=chrome-mail.proton.me__u_1_inbox-Default
+Terminal=false
+Type=Application
+Icon=proton-mail
+StartupNotify=true

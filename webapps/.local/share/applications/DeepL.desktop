@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=DeepL
+Comment=DeepL
+Exec=omarchy-launch-webapp "https://www.deepl.com/en/translator"
+StartupWMClass=chrome-www.deepl.com__en_translator-Default
+Terminal=false
+Type=Application
+Icon=deepl
+StartupNotify=true

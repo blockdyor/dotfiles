@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Perplexity
+Comment=Perplexity
+Exec=omarchy-launch-webapp "https://www.perplexity.ai/"
+StartupWMClass=chrome-www.perplexity.ai__-Default
+Terminal=false
+Type=Application
+Icon=perplexity
+StartupNotify=true

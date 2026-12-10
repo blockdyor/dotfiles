@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Notion
+Comment=Notion
+Exec=omarchy-launch-webapp https://app.notion.com/
+StartupWMClass=chrome-app.notion.com__-Default
+Terminal=false
+Type=Application
+Icon=notion
+StartupNotify=true

@@ -1,0 +1,7 @@
+*.bak
+*.bak.*
+*.keep
+*.swp
+*.swo
+*~
+.DS_Store

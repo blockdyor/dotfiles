@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Standard Notes
+Comment=Standard Notes
+Exec=omarchy-launch-webapp https://app.standardnotes.com/
+StartupWMClass=chrome-app.standardnotes.com__-Default
+Terminal=false
+Type=Application
+Icon=standard-notes
+StartupNotify=true

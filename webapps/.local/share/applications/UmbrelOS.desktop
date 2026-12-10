@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=UmbrelOS
+Comment=UmbrelOS
+Exec=omarchy-launch-webapp http://umbrel.local/
+StartupWMClass=chrome-umbrel.local__-Default
+Terminal=false
+Type=Application
+Icon=umbrelos
+StartupNotify=true
