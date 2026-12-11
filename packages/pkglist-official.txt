@@ -53,6 +53,7 @@ folio
 foot
 fzf
 ghostscript
+ghostty
 git
 github-cli
 gliff

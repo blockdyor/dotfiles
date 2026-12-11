@@ -5,6 +5,7 @@ hl.unbind("SUPER + SHIFT + A")
 hl.unbind("SUPER + SHIFT + B")
 hl.unbind("SUPER + SHIFT + C")
 hl.unbind("SUPER + SHIFT + E")
+hl.unbind("SUPER + SHIFT + G")
 hl.unbind("SUPER + SHIFT + H")
 hl.unbind("SUPER + SHIFT + K")
 hl.unbind("SUPER + SHIFT + M")
@@ -12,40 +13,48 @@ hl.unbind("SUPER + SHIFT + P")
 hl.unbind("SUPER + SHIFT + R")
 
 o.bind("SUPER + SHIFT + A", "Antigravity", {
-  launch = "xdg-terminal-exec --app-id=org.omarchy.antigravity --dir=/home/andrea/Dropbox/antigravity -- agy",
+  launch = "xdg-terminal-exec --app-id=org.omarchy.antigravity --dir=/home/andrea/syncthing/ai/antigravity -- agy",
   focus = "org.omarchy.antigravity",
 })
 
 o.bind("SUPER + SHIFT + B", "Brave", {
   launch = "brave",
+  focus = "^brave-browser$",
 })
 
 o.bind("SUPER + SHIFT + C", "ChatGPT", {
   webapp = "https://chatgpt.com/",
+  focus = true,
 })
 
 o.bind("SUPER + SHIFT + E", "Hylki", {
   launch = "flatpak run co.hyprlab.Hylki",
+  focus = "co.hyprlab.Hylki",
 })
 
 o.bind("SUPER + SHIFT + G", "Gemini", {
   webapp = "https://gemini.google.com/app",
+  focus = true,
 })
 
 o.bind("SUPER + SHIFT + H", "Hermes", {
   launch = "hermes-desktop",
+  focus = "^Hermes$",
 })
 
 o.bind("SUPER + SHIFT + K", "KeePassXC", {
   launch = "keepassxc",
+  focus = "keepassxc",
 })
 
 o.bind("SUPER + SHIFT + M", "Apple Music", {
   webapp = "https://music.apple.com/tw/home",
+  focus = true,
 })
 
 o.bind("SUPER + SHIFT + P", "Apple Podcasts", {
   webapp = "https://podcasts.apple.com/tw/home",
+  focus = true,
 })
 
 o.bind("SUPER + SHIFT + R", "Cliamp", {
