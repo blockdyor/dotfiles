@@ -23,7 +23,7 @@ Every folder like `hypr/`, `omarchy/`, or `shell/` mirrors the layout of your ho
 | `terminals` | `alacritty`, `foot`, `ghostty`, `kitty`, `tmux` |
 | `tools` | `btop` (`btop.conf`), `lazygit` |
 | `nvim` | Neovim config (Omarchy's dynamic `lua/plugins/theme.lua` symlink is intentionally left unmanaged) |
-| `webapps` | `~/.config/mimeapps.list` and custom web app `.desktop` launchers in `~/.local/share/applications/` |
+| `webapps` | `~/.config/mimeapps.list`, custom web app `.desktop` launchers in `~/.local/share/applications/`, and custom web app icons in `~/.local/share/icons/hicolor/256x256/apps/` |
 | `packages/` | Exported lists of official Arch/Omarchy packages, AUR packages, and Omarchy plugin Git URLs |
 | `scripts/` | Helper scripts (`export-lists.sh` and `restore.sh`) |
 
@@ -60,15 +60,18 @@ git add -A && git commit -m "Update shell.json" && git push
 ```
 
 ### Adding a new config file or web app
-1. Move the file into the matching package under `~/dotfiles/`, keeping its path relative to `~`:
+1. Move the file(s) into the matching package under `~/dotfiles/`, keeping paths relative to `~`:
    ```bash
-   # Example: tracking a new web app launcher
+   # Example: tracking a new web app launcher and its custom icon
    mv ~/.local/share/applications/MyApp.desktop ~/dotfiles/webapps/.local/share/applications/
+   mv ~/.local/share/icons/hicolor/256x256/apps/myapp.png ~/dotfiles/webapps/.local/share/icons/hicolor/256x256/apps/
    ```
-2. Re-stow that package to recreate the symlink:
+   *(Skip the second `mv` if the web app uses a built-in Omarchy icon instead of a custom `.png`.)*
+2. Re-stow that package to recreate the symlinks and refresh the icon cache:
    ```bash
    cd ~/dotfiles
    stow webapps
+   gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor
    ```
 3. Commit and push:
    ```bash
@@ -85,8 +88,9 @@ To pull the latest changes onto another computer that already uses this repo:
 cd ~/dotfiles
 git pull
 
-# Restow all packages (picks up any newly added files)
+# Restow all packages (picks up any newly added files and web app icons)
 stow -R hypr omarchy shell git terminals tools nvim webapps
+gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor
 
 # Reload Hyprland and the Omarchy shell
 hyprctl reload
@@ -115,8 +119,9 @@ Run the helper script (or `stow` directly):
 > cd ~/dotfiles
 > stow --adopt hypr omarchy shell git terminals tools nvim webapps
 > git checkout -- .
+> gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor
 > ```
-> *(`--adopt` moves the stock defaults into `~/dotfiles` and creates the symlinks; `git checkout -- .` immediately restores your saved versions from Git.)*
+> *(`--adopt` moves the stock defaults into `~/dotfiles` and creates the symlinks; `git checkout -- .` immediately restores your saved versions from Git; `gtk-update-icon-cache` refreshes restored web app icons.)*
 
 > **Different monitors?** If the new computer has different displays, edit `~/.config/hypr/monitors.lua` after restoring so it matches that machine's hardware.
 

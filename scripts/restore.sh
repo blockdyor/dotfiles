@@ -15,6 +15,11 @@ echo "back them up first or run: stow --adopt <package> && git checkout -- ."
 cd "$REPO_DIR"
 stow -v "${PACKAGES[@]}"
 
+if command -v gtk-update-icon-cache >/dev/null 2>&1 && [[ -d "$HOME/.local/share/icons/hicolor" ]]; then
+  echo "Refreshing icon cache..."
+  gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" &>/dev/null || true
+fi
+
 echo ""
 echo "Optional next steps on a new machine:"
 echo "  1. Reload Hyprland & shell: hyprctl reload && omarchy restart shell"
