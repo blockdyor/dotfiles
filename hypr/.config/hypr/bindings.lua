@@ -12,10 +12,11 @@ hl.unbind("SUPER + SHIFT + M")
 hl.unbind("SUPER + SHIFT + P")
 hl.unbind("SUPER + SHIFT + R")
 
-o.bind("SUPER + SHIFT + A", "Antigravity", {
-  launch = "xdg-terminal-exec --app-id=org.omarchy.antigravity --dir=/home/andrea/syncthing/ai/antigravity -- agy",
-  focus = "org.omarchy.antigravity",
-})
+o.bind(
+  "SUPER + SHIFT + A",
+  "Antigravity",
+  "omarchy-launch-or-focus '^org\\.omarchy\\.agy$' -- env --chdir=/home/andrea/syncthing/ai/antigravity omarchy-agent --agent agy --app-id=org.omarchy.agy"
+)
 
 o.bind("SUPER + SHIFT + B", "Brave", {
   launch = "brave",
