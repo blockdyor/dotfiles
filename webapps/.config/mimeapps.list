@@ -62,11 +62,22 @@ text/csv=ai.storyteller.gridcraft.desktop
 application/vnd.openxmlformats-officedocument.presentationml.presentation=ai.storyteller.deckcraft.desktop
 application/vnd.ms-powerpoint=ai.storyteller.deckcraft.desktop
 application/vnd.oasis.opendocument.presentation=ai.storyteller.deckcraft.desktop
-video/mp4=ai.storyteller.filmcraft.desktop
-video/x-matroska=ai.storyteller.filmcraft.desktop
-video/quicktime=ai.storyteller.filmcraft.desktop
-video/webm=ai.storyteller.filmcraft.desktop
-video/x-msvideo=ai.storyteller.filmcraft.desktop
+video/mp4=vlc.desktop
+video/x-matroska=vlc.desktop
+video/quicktime=vlc.desktop
+video/webm=vlc.desktop
+video/x-msvideo=vlc.desktop
+video/x-m4v=vlc.desktop
+video/mpeg=vlc.desktop
+video/ogg=vlc.desktop
+video/x-flv=vlc.desktop
+video/x-ms-wmv=vlc.desktop
+video/3gpp=vlc.desktop
+video/3gpp2=vlc.desktop
+video/x-ms-asf=vlc.desktop
+video/x-ogm+ogg=vlc.desktop
+video/x-theora+ogg=vlc.desktop
+video/mp2t=vlc.desktop
 
 [Added Associations]
 x-scheme-handler/mailto=userapp-Thunderbird-75GXU3.desktop;
