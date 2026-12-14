@@ -20,6 +20,11 @@ if command -v gtk-update-icon-cache >/dev/null 2>&1 && [[ -d "$HOME/.local/share
   gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" &>/dev/null || true
 fi
 
+if [[ -x "$REPO_DIR/scripts/setup-artcraft-mimes.sh" ]]; then
+  echo "Checking ArtCraft desktop MIME entries..."
+  "$REPO_DIR/scripts/setup-artcraft-mimes.sh"
+fi
+
 echo ""
 echo "Optional next steps on a new machine:"
 echo "  1. Reload Hyprland & shell: hyprctl reload && omarchy restart shell"

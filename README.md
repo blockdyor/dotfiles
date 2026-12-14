@@ -25,7 +25,7 @@ Every folder like `hypr/`, `omarchy/`, or `shell/` mirrors the layout of your ho
 | `nvim` | Neovim config (Omarchy's dynamic `lua/plugins/theme.lua` symlink is intentionally left unmanaged) |
 | `webapps` | `~/.config/mimeapps.list`, custom web app `.desktop` launchers in `~/.local/share/applications/`, and custom web app icons in `~/.local/share/icons/hicolor/256x256/apps/` |
 | `packages/` | Exported lists of official Arch/Omarchy packages, AUR packages, and Omarchy plugin Git URLs |
-| `scripts/` | Helper scripts (`export-lists.sh` and `restore.sh`) |
+| `scripts/` | Helper scripts (`export-lists.sh`, `restore.sh`, and `setup-artcraft-mimes.sh`) |
 
 ---
 
