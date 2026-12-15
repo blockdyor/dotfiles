@@ -2,8 +2,6 @@ antigravity-cli
 brave-bin
 chromium
 clang
-dropbox
-dropbox-cli
 filezilla
 flatpak
 ghostty
@@ -27,7 +25,6 @@ mpv
 noto-fonts-cjk
 obs-studio
 openai-codex
-python-gpgme
 signal-desktop
 spotifyd
 stow

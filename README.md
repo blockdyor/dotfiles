@@ -175,11 +175,10 @@ CPU power profiles (`~/.local/state/omarchy/powerprofiles/`) and lid-close behav
 3. **Adjust display scaling and input:**
    - Update `~/.config/hypr/monitors.lua` (e.g., `scale = 1.2` or `1.25` for a 14" 1920×1200 display, or remove the override to let Omarchy's Monitor panel manage it per machine).
    - Enable touchpad gestures/scroll settings in `~/.config/hypr/input.lua` and configure your keyboard layout with `omarchy setup keyboard`.
-4. **Configure laptop power and fingerprint unlock:**
+4. **Configure laptop power profiles:**
    ```bash
    omarchy powerprofiles set battery power-saver
    omarchy powerprofiles set ac balanced
-   omarchy setup security fingerprint
    ```
 
 ---
