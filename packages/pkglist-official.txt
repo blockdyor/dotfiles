@@ -1,4 +1,3 @@
-aether
 alsa-utils
 amdsmi
 antigravity-cli
@@ -28,14 +27,12 @@ docker
 docker-buildx
 docker-compose
 dosfstools
-dotnet-runtime
 dropbox
 dropbox-cli
 efibootmgr
 exfatprogs
 expac
 eza
-fantasi
 fastfetch
 fcitx5
 fcitx5-chewing
@@ -48,7 +45,6 @@ fd
 ffmpegthumbnailer
 filezilla
 flatpak
-flowtunes
 folio
 foot
 fzf
@@ -73,7 +69,6 @@ gvfs-smb
 handbrake
 herdr
 hermes-desktop
-hype
 hypridle
 hyprland
 hyprland-guiutils
@@ -113,7 +108,6 @@ mariadb-libs
 mediainfo
 mise-bin
 mkinitcpio
-monologue
 moonlight-qt
 mpv
 networkmanager
@@ -124,7 +118,6 @@ nss-mdns
 obsidian
 obs-studio
 omacalc
-omacut
 omarchy
 omarchy-boot-secure
 omarchy-hyprland-titlebars
@@ -145,7 +138,6 @@ pacman-contrib
 pamixer
 papers
 pi-coding-agent
-pinta
 pipewire
 pipewire-alsa
 pipewire-jack
@@ -170,7 +162,6 @@ rtkit
 ruby
 sddm
 signal-desktop
-signed
 slurp
 socat
 sof-firmware
