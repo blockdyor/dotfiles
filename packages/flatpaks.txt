@@ -1,0 +1,1 @@
+user --from https://hylki.hyprlab.co/flatpak/co.hyprlab.Hylki.flatpakref

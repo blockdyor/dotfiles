@@ -24,7 +24,7 @@ Every folder like `hypr/`, `omarchy/`, or `shell/` mirrors the layout of your ho
 | `tools` | `btop` (`btop.conf`), `lazygit`, and systemd user maintenance units (`dotfiles-maintenance.timer`, `artcraft-mimes.path`) |
 | `nvim` | Neovim config (Omarchy's dynamic `lua/plugins/theme.lua` symlink is intentionally left unmanaged) |
 | `webapps` | `~/.config/mimeapps.list`, custom web app `.desktop` launchers in `~/.local/share/applications/`, and custom web app icons in `~/.local/share/icons/hicolor/256x256/apps/` |
-| `packages/` | Exported lists of official Arch/Omarchy packages, AUR packages, and Omarchy plugin Git URLs |
+| `packages/` | Exported lists of official Arch/Omarchy packages, AUR packages, Omarchy plugin Git URLs, and Flatpak apps |
 | `scripts/` | Helper scripts (`export-lists.sh`, `restore.sh`, `setup-artcraft-mimes.sh`, and `maintenance.sh`) |
 
 ---
@@ -145,6 +145,12 @@ xargs -a packages/pkglist-aur.txt omarchy pkg aur add
 while read -r url; do
   [[ -n "$url" ]] && omarchy plugin add "$url"
 done < packages/omarchy-plugins.txt
+
+# Flatpak apps (e.g. Hylki)
+flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+while read -r scope src ref; do
+  [[ -n "$scope" ]] && flatpak install -y "--$scope" "$src" "$ref"
+done < packages/flatpaks.txt
 ```
 
 *(To copy AI coding-agent logins from an old Omarchy machine to a new one without putting tokens in Git, use `omarchy agent account copy <ssh-host>`.)*
