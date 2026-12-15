@@ -96,7 +96,6 @@ lazygit
 less
 libappindicator
 libpulse
-libreoffice-fresh
 libva-utils
 libvips
 libyaml
@@ -184,7 +183,6 @@ syncthingtray
 system-config-printer
 tesseract
 tesseract-data-eng
-thunderbird
 tldr
 tmux
 tobi-try
