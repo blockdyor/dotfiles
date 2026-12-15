@@ -24,7 +24,7 @@ Every folder like `hypr/`, `omarchy/`, or `shell/` mirrors the layout of your ho
 | `tools` | `btop` (`btop.conf`), `lazygit`, and systemd user maintenance units (`dotfiles-maintenance.timer`, `artcraft-mimes.path`) |
 | `nvim` | Neovim config (Omarchy's dynamic `lua/plugins/theme.lua` symlink is intentionally left unmanaged) |
 | `webapps` | `~/.config/mimeapps.list`, custom web app `.desktop` launchers in `~/.local/share/applications/`, and custom web app icons in `~/.local/share/icons/hicolor/256x256/apps/` |
-| `packages/` | Exported lists of official Arch/Omarchy packages, AUR packages, Omarchy plugin Git URLs, and Flatpak apps |
+| `packages/` | Portable personal official packages (`pkglist-official.txt`, hardware/stock Omarchy packages excluded), stock apps to drop (`pkglist-drop.txt`), AUR packages, Omarchy plugin Git URLs, and Flatpak apps |
 | `scripts/` | Helper scripts (`export-lists.sh`, `restore.sh`, `setup-artcraft-mimes.sh`, and `maintenance.sh`) |
 
 ---
@@ -132,10 +132,15 @@ omarchy restart shell
 ```
 
 ### 4. Reinstall packages and Omarchy shell plugins (optional)
+`pkglist-official.txt` excludes stock Omarchy packages, GPU/CPU hardware drivers, and OS base packages so it is safe to run across different hardware (e.g., AMD desktop and Intel laptop):
+
 ```bash
 cd ~/dotfiles
 
-# Official Arch & Omarchy repo packages
+# Drop unwanted stock Omarchy apps (LibreOffice, Pinta/.NET, etc.)
+xargs -a packages/pkglist-drop.txt omarchy pkg drop
+
+# Personal official Arch & Omarchy repo packages
 xargs -a packages/pkglist-official.txt omarchy pkg add
 
 # AUR packages
@@ -154,6 +159,28 @@ done < packages/flatpaks.txt
 ```
 
 *(To copy AI coding-agent logins from an old Omarchy machine to a new one without putting tokens in Git, use `omarchy agent account copy <ssh-host>`.)*
+
+### 5. Laptop-Specific Adjustments (Multi-Machine Workflow)
+CPU power profiles (`~/.local/state/omarchy/powerprofiles/`) and lid-close behavior are machine-local and are **not** overwritten by this repo. When restoring onto a laptop (e.g., ThinkPad T14):
+
+1. **Keep laptop tweaks on a separate branch** (so `main` stays shared without overwriting desktop settings):
+   ```bash
+   cd ~/dotfiles
+   git checkout -b laptop
+   ```
+   Later, pull shared changes from `main` with `git fetch origin && git rebase origin/main`.
+2. **Enable laptop idle/lock timeouts and battery widget** in `~/.config/omarchy/shell.json`:
+   - Lower `idle.screensaver` (e.g. `300`) and `idle.lock` (e.g. `600`) instead of the desktop's `999999`.
+   - Add `{"id": "omarchy.battery"}` to `bar.layout.right` (and remove desktop-only widgets like `omarchy.mv7plus`).
+3. **Adjust display scaling and input:**
+   - Update `~/.config/hypr/monitors.lua` (e.g., `scale = 1.2` or `1.25` for a 14" 1920×1200 display, or remove the override to let Omarchy's Monitor panel manage it per machine).
+   - Enable touchpad gestures/scroll settings in `~/.config/hypr/input.lua` and configure your keyboard layout with `omarchy setup keyboard`.
+4. **Configure laptop power and fingerprint unlock:**
+   ```bash
+   omarchy powerprofiles set battery power-saver
+   omarchy powerprofiles set ac balanced
+   omarchy setup security fingerprint
+   ```
 
 ---
 

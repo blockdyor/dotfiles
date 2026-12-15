@@ -5,7 +5,48 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PKG_DIR="$REPO_DIR/packages"
 mkdir -p "$PKG_DIR"
 
-pacman -Qqen | sort > "$PKG_DIR/pkglist-official.txt"
+# Filter out stock Omarchy packages, hardware drivers, and OS base packages so
+# pkglist-official.txt stays portable across desktops and laptops (AMD/Intel).
+ignore_file="$(mktemp)"
+trap 'rm -f "$ignore_file"' EXIT
+
+{
+  if compgen -G "/usr/share/omarchy/install/omarchy-*.packages" >/dev/null; then
+    grep -hvE '^\s*(#|$)' /usr/share/omarchy/install/omarchy-*.packages
+  fi
+  cat <<'EOF'
+amd-ucode
+base
+btrfs-progs
+efibootmgr
+gst-plugin-pipewire
+hypridle
+intel-ucode
+libpulse
+limine
+linux
+linux-firmware
+linux-headers
+linux-omarchy
+linux-omarchy-headers
+mkinitcpio
+omarchy
+omarchy-keyring
+omarchy-settings
+owe-lockfeed
+pipewire
+pipewire-alsa
+pipewire-jack
+pipewire-pulse
+sddm
+sudo
+udiskie
+xorg-xsetroot
+zram-generator
+EOF
+} | sort -u > "$ignore_file"
+
+comm -23 <(pacman -Qqen | sort) "$ignore_file" > "$PKG_DIR/pkglist-official.txt"
 pacman -Qqem | sort > "$PKG_DIR/pkglist-aur.txt"
 
 : > "$PKG_DIR/omarchy-plugins.txt"
