@@ -36,6 +36,12 @@ if command -v systemctl >/dev/null 2>&1; then
     echo "Enabling maintenance timers: ${timers_to_enable[*]}"
     sudo systemctl enable --now "${timers_to_enable[@]}"
   fi
+
+  if systemctl --user show-environment >/dev/null 2>&1; then
+    echo "Enabling user maintenance timer and ArtCraft MIME watcher..."
+    systemctl --user daemon-reload
+    systemctl --user enable --now dotfiles-maintenance.timer artcraft-mimes.path
+  fi
 fi
 
 echo ""

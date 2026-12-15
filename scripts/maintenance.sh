@@ -9,6 +9,11 @@ set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}"
+USER_ONLY=0
+
+if [[ "${1:-}" == "--user-only" ]]; then
+  USER_ONLY=1
+fi
 
 run_privileged() {
   if (( EUID == 0 )); then
@@ -18,35 +23,37 @@ run_privileged() {
   fi
 }
 
-echo "Checking maintenance timers..."
-timers_to_enable=()
-for timer in paccache.timer fstrim.timer; do
-  if systemctl list-unit-files "$timer" >/dev/null 2>&1; then
-    if ! systemctl is-enabled "$timer" >/dev/null 2>&1; then
-      timers_to_enable+=("$timer")
+if (( USER_ONLY == 0 )); then
+  echo "Checking maintenance timers..."
+  timers_to_enable=()
+  for timer in paccache.timer fstrim.timer; do
+    if systemctl list-unit-files "$timer" >/dev/null 2>&1; then
+      if ! systemctl is-enabled "$timer" >/dev/null 2>&1; then
+        timers_to_enable+=("$timer")
+      fi
     fi
+  done
+
+  if (( ${#timers_to_enable[@]} > 0 )); then
+    echo "Enabling timers: ${timers_to_enable[*]}"
+    run_privileged systemctl enable --now "${timers_to_enable[@]}"
+  else
+    echo "Timers already enabled (paccache.timer, fstrim.timer)."
   fi
-done
 
-if (( ${#timers_to_enable[@]} > 0 )); then
-  echo "Enabling timers: ${timers_to_enable[*]}"
-  run_privileged systemctl enable --now "${timers_to_enable[@]}"
-else
-  echo "Timers already enabled (paccache.timer, fstrim.timer)."
-fi
+  if command -v paccache >/dev/null 2>&1; then
+    echo "Pruning pacman package cache (keeping 2 versions)..."
+    run_privileged paccache -rk2 || true
+    run_privileged paccache -ruk0 || true
+  fi
 
-if command -v paccache >/dev/null 2>&1; then
-  echo "Pruning pacman package cache (keeping 2 versions)..."
-  run_privileged paccache -rk2 || true
-  run_privileged paccache -ruk0 || true
-fi
-
-mapfile -t orphans < <(pacman -Qdtq 2>/dev/null || true)
-if (( ${#orphans[@]} > 0 )); then
-  echo "Removing orphaned packages: ${orphans[*]}"
-  run_privileged pacman -Rns --noconfirm "${orphans[@]}"
-else
-  echo "No orphaned pacman packages found."
+  mapfile -t orphans < <(pacman -Qdtq 2>/dev/null || true)
+  if (( ${#orphans[@]} > 0 )); then
+    echo "Removing orphaned packages: ${orphans[*]}"
+    run_privileged pacman -Rns --noconfirm "${orphans[@]}"
+  else
+    echo "No orphaned pacman packages found."
+  fi
 fi
 
 echo "Cleaning user AUR and dev caches..."

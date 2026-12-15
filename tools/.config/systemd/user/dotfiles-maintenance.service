@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly user cache cleanup and ArtCraft MIME refresh
+
+[Service]
+Type=oneshot
+Nice=19
+IOSchedulingClass=idle
+Environment=PATH=%h/.local/share/mise/shims:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/dotfiles/scripts/maintenance.sh --user-only

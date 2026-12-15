@@ -1,0 +1,15 @@
+[Unit]
+Description=Watch ArtCraft desktop entries for AppImage updates
+
+[Path]
+Unit=artcraft-mimes.service
+PathModified=%h/.local/share/applications/ai.storyteller.pdfcraft.desktop
+PathModified=%h/.local/share/applications/ai.storyteller.photocraft.desktop
+PathModified=%h/.local/share/applications/ai.storyteller.lightcraft.desktop
+PathModified=%h/.local/share/applications/ai.storyteller.wordcraft.desktop
+PathModified=%h/.local/share/applications/ai.storyteller.gridcraft.desktop
+PathModified=%h/.local/share/applications/ai.storyteller.deckcraft.desktop
+PathModified=%h/.local/share/applications/ai.storyteller.filmcraft.desktop
+
+[Install]
+WantedBy=default.target

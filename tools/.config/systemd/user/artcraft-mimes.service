@@ -1,0 +1,10 @@
+[Unit]
+Description=Restore MimeType entries on ArtCraft desktop files
+StartLimitIntervalSec=30
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+Nice=19
+ExecStartPre=/usr/bin/sleep 2
+ExecStart=%h/dotfiles/scripts/setup-artcraft-mimes.sh
