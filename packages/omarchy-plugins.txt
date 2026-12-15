@@ -5,6 +5,5 @@ https://github.com/fross100/omaplug.git
 https://github.com/iuliansafta/omarchy-apple-music.git
 https://github.com/jampick/omarchy-update-review.git
 https://github.com/jankeesvw/omarchy-notification-center.git
-https://github.com/jankeesvw/omarchy-time-machine.git
 https://github.com/Meenun-123/omarchy-plugin-manager.git
 https://github.com/Saiiiiiph/update-center.git

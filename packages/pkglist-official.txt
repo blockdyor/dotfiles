@@ -154,7 +154,6 @@ qrencode
 qt6-imageformats
 qtengine
 quickshell
-restic
 ripgrep
 rocminfo
 rocm-smi-lib
