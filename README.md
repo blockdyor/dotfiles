@@ -25,7 +25,7 @@ Every folder like `hypr/`, `omarchy/`, or `shell/` mirrors the layout of your ho
 | `nvim` | Neovim config (Omarchy's dynamic `lua/plugins/theme.lua` symlink is intentionally left unmanaged) |
 | `webapps` | `~/.config/mimeapps.list`, custom web app `.desktop` launchers in `~/.local/share/applications/`, and custom web app icons in `~/.local/share/icons/hicolor/256x256/apps/` |
 | `packages/` | Exported lists of official Arch/Omarchy packages, AUR packages, and Omarchy plugin Git URLs |
-| `scripts/` | Helper scripts (`export-lists.sh`, `restore.sh`, and `setup-artcraft-mimes.sh`) |
+| `scripts/` | Helper scripts (`export-lists.sh`, `restore.sh`, `setup-artcraft-mimes.sh`, and `maintenance.sh`) |
 
 ---
 
@@ -148,6 +148,17 @@ done < packages/omarchy-plugins.txt
 ```
 
 *(To copy AI coding-agent logins from an old Omarchy machine to a new one without putting tokens in Git, use `omarchy agent account copy <ssh-host>`.)*
+
+---
+
+## System Maintenance
+
+Run the routine cleanup script anytime to prune pacman/AUR/dev caches, remove orphaned packages, ensure `paccache.timer` and `fstrim.timer` are enabled, and repair ArtCraft `.desktop` `MimeType=` entries after AppImage updates:
+
+```bash
+cd ~/dotfiles
+./scripts/maintenance.sh
+```
 
 ---
 

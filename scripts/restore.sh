@@ -25,6 +25,19 @@ if [[ -x "$REPO_DIR/scripts/setup-artcraft-mimes.sh" ]]; then
   "$REPO_DIR/scripts/setup-artcraft-mimes.sh"
 fi
 
+if command -v systemctl >/dev/null 2>&1; then
+  timers_to_enable=()
+  for timer in paccache.timer fstrim.timer; do
+    if systemctl list-unit-files "$timer" >/dev/null 2>&1 && ! systemctl is-enabled "$timer" >/dev/null 2>&1; then
+      timers_to_enable+=("$timer")
+    fi
+  done
+  if (( ${#timers_to_enable[@]} > 0 )); then
+    echo "Enabling maintenance timers: ${timers_to_enable[*]}"
+    sudo systemctl enable --now "${timers_to_enable[@]}"
+  fi
+fi
+
 echo ""
 echo "Optional next steps on a new machine:"
 echo "  1. Reload Hyprland & shell: hyprctl reload && omarchy restart shell"
