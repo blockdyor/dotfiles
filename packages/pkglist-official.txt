@@ -1,6 +1,5 @@
 antigravity-cli
 brave-bin
-chromium
 clang
 filezilla
 flatpak
@@ -12,7 +11,6 @@ gst-plugins-good
 gst-plugins-ugly
 handbrake
 hermes-desktop
-kdenlive
 keepassxc
 kleopatra
 lazydocker
@@ -20,13 +18,10 @@ libappindicator
 libva-utils
 llvm
 mediainfo
-moonlight-qt
-mpv
 noto-fonts-cjk
 obs-studio
 openai-codex
 signal-desktop
-spotifyd
 stow
 syncthing
 syncthingtray
@@ -44,4 +39,3 @@ vlc-plugin-soxr
 vlc-plugin-srt
 vlc-plugin-x264
 vlc-plugin-x265
-xournalpp
