@@ -90,6 +90,11 @@ EOF
   systemctl --user restart wireplumber >/dev/null 2>&1 || true
 fi
 
+if command -v agy >/dev/null 2>&1 && [[ ! -d "$HOME/.gemini/config/plugins/gemini-skills" ]]; then
+  echo "Installing Antigravity gemini-skills plugin..."
+  agy plugin install https://github.com/google-gemini/gemini-skills || true
+fi
+
 echo ""
 echo "Optional next steps on a new machine:"
 echo "  1. Reload Hyprland & shell:     hyprctl reload && omarchy restart shell"
