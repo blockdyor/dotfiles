@@ -21,7 +21,7 @@ Every folder like `hypr/`, `omarchy/`, or `shell/` mirrors the layout of your ho
 | `shell` | `~/.bashrc`, `~/.bash_profile`, `~/.zshrc`, `~/.zprofile`, `~/.XCompose`, `~/.config/starship.toml` |
 | `git` | `~/.config/git/config` |
 | `terminals` | `alacritty`, `foot`, `ghostty`, `kitty`, `tmux` |
-| `tools` | `btop` (`btop.conf`), `lazygit`, and systemd user maintenance units (`dotfiles-maintenance.timer`, `artcraft-mimes.path`) |
+| `tools` | `btop` (`btop.conf`), `lazygit`, and systemd user units (`dotfiles-maintenance.timer`, `artcraft-mimes.path`, `duplicati.service` resource limits) |
 | `nvim` | Neovim config (Omarchy's dynamic `lua/plugins/theme.lua` symlink is intentionally left unmanaged) |
 | `webapps` | `~/.config/mimeapps.list`, custom web app `.desktop` launchers in `~/.local/share/applications/`, and custom web app icons in `~/.local/share/icons/hicolor/256x256/apps/` |
 | `packages/` | Portable personal official packages (`pkglist-official.txt`, hardware/stock Omarchy packages excluded), stock apps to drop (`pkglist-drop.txt`), AUR packages, Omarchy plugin Git URLs, and Flatpak apps |
@@ -189,6 +189,7 @@ Automatic maintenance enabled by `./scripts/restore.sh`:
 - **System timers (weekly):** `paccache.timer` (prunes `/var/cache/pacman/pkg`) and `fstrim.timer` (SSD TRIM).
 - **User timer (weekly):** `dotfiles-maintenance.timer` runs `scripts/maintenance.sh --user-only` at low priority to clean AUR/dev caches (`yay`, `mise`, `uv`, `npm`, `electron`, `node-gyp`, `pnpm`) and refresh ArtCraft MIME entries.
 - **Path watcher (immediate):** `artcraft-mimes.path` watches `~/.local/share/applications/ai.storyteller.*.desktop` and automatically re-runs `scripts/setup-artcraft-mimes.sh` whenever ArtCraft Launcher updates an AppImage.
+- **Background service limits:** `duplicati.service` runs at low priority (`Nice=15`, `IOSchedulingClass=idle`, `CPUQuota=50%`, `MemoryHigh=1G`), and `omarchy-fcitx5.service` + `omarchy-browser-prewarm.service` are masked by `scripts/restore.sh`.
 
 Run the full cleanup script manually anytime (including `sudo` pacman cache pruning and orphan removal):
 

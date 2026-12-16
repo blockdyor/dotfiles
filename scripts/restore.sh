@@ -41,6 +41,7 @@ if command -v systemctl >/dev/null 2>&1; then
     echo "Enabling user maintenance timer and ArtCraft MIME watcher..."
     systemctl --user daemon-reload
     systemctl --user enable --now dotfiles-maintenance.timer artcraft-mimes.path
+    systemctl --user mask omarchy-fcitx5.service omarchy-browser-prewarm.service >/dev/null 2>&1 || true
   fi
 fi
 
