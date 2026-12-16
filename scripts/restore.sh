@@ -20,6 +20,17 @@ if command -v gtk-update-icon-cache >/dev/null 2>&1 && [[ -d "$HOME/.local/share
   gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" &>/dev/null || true
 fi
 
+# Remove unused stock Omarchy web apps / launchers that come on fresh installs
+for unused_app in \
+  "Basecamp.desktop" "Discord.desktop" "Game Vibes.desktop" \
+  "Google Contacts.desktop" "Google Maps.desktop" "Google Messages.desktop" "Google Photos.desktop" \
+  "Herdr.desktop" "HEY.desktop" "Netflix.desktop" "Spotify.desktop" "WhatsApp.desktop" "Zoom.desktop"; do
+  rm -f "$HOME/.local/share/applications/$unused_app"
+done
+if command -v update-desktop-database >/dev/null 2>&1 && [[ -d "$HOME/.local/share/applications" ]]; then
+  update-desktop-database "$HOME/.local/share/applications" &>/dev/null || true
+fi
+
 if [[ -x "$REPO_DIR/scripts/setup-artcraft-mimes.sh" ]]; then
   echo "Checking ArtCraft desktop MIME entries..."
   "$REPO_DIR/scripts/setup-artcraft-mimes.sh"
