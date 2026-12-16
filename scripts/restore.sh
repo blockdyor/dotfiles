@@ -57,15 +57,37 @@ if command -v systemctl >/dev/null 2>&1; then
 fi
 
 # Desktop-only (AMD GPU, PCI vendor 0x1002): use GTK4 OpenGL renderer (ngl)
-# for Hylki Flatpak and native GTK4 apps to avoid Vulkan stutter on AMD Vega
+# for Hylki Flatpak and native GTK4 apps to avoid Vulkan stutter on AMD Vega,
+# and keep AMD HDMI/DisplayPort audio sinks from suspending on idle
 # (automatically skipped on Intel/NVIDIA laptops).
 if grep -qix '0x1002' /sys/class/drm/card*/device/vendor 2>/dev/null; then
-  echo "AMD GPU detected: configuring GTK4 OpenGL renderer (GSK_RENDERER=ngl)..."
+  echo "AMD GPU detected: configuring GTK4 OpenGL renderer and HDMI audio keep-alive..."
   mkdir -p "$HOME/.config/uwsm/env.d"
   printf 'export GSK_RENDERER=ngl\n' > "$HOME/.config/uwsm/env.d/90-amd-vega.conf"
   if command -v flatpak >/dev/null 2>&1 && flatpak info --user co.hyprlab.Hylki >/dev/null 2>&1; then
     flatpak override --user --env=GSK_RENDERER=ngl co.hyprlab.Hylki
   fi
+  mkdir -p "$HOME/.config/wireplumber/wireplumber.conf.d"
+  cat > "$HOME/.config/wireplumber/wireplumber.conf.d/51-amd-hdmi-no-suspend.conf" <<'EOF'
+## Never suspend AMD HDMI/DisplayPort audio sinks after idle silence.
+## Prevents DisplayPort audio link dropouts on AMD Vega + MSI monitors.
+
+monitor.alsa.rules = [
+  {
+    matches = [
+      {
+        node.name = "~alsa_output\\.pci-.*\\.hdmi-.*"
+      }
+    ]
+    actions = {
+      update-props = {
+        session.suspend-timeout-seconds = 0
+      }
+    }
+  }
+]
+EOF
+  systemctl --user restart wireplumber >/dev/null 2>&1 || true
 fi
 
 echo ""

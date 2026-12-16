@@ -34,6 +34,20 @@ run_privileged udevadm control --reload-rules
 run_privileged udevadm trigger --subsystem-match=block --action=change
 run_privileged udevadm trigger --subsystem-match=scsi_disk --action=change
 
+# Prevent AMD Vega 10 HDMI/DisplayPort audio dropouts after idle silence
+if lspci -d 1002:aaf8 2>/dev/null | grep -q .; then
+  echo "Configuring AMD Vega HDMI audio keep-alive (/etc/modprobe.d + udev)..."
+  run_privileged tee /etc/modprobe.d/90-amd-hdmi-audio.conf >/dev/null <<'EOF'
+# Prevent AMD Vega HDMI/DisplayPort audio dropouts after idle silence
+options snd_hda_intel power_save=0 power_save_controller=N
+EOF
+  run_privileged tee /etc/udev/rules.d/90-amd-hdmi-audio.rules >/dev/null <<'EOF'
+# Keep AMD Vega 10 HDMI Audio (1002:aaf8) out of PCI runtime suspend
+ACTION=="add|change", SUBSYSTEM=="pci", ATTR{vendor}=="0x1002", ATTR{device}=="0xaaf8", ATTR{power/control}="on"
+EOF
+  run_privileged udevadm control --reload-rules
+fi
+
 fstab_changed=0
 
 if blkid -U "$WD_BLUE_UUID" >/dev/null 2>&1; then
