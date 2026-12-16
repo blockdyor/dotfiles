@@ -2,7 +2,6 @@ ai.storyteller.deckcraft
 artcraft-launcher
 duplicati-bin
 liana-bin
-photon-studio-bin
 sparrow-wallet
 yubico-authenticator-bin
 zapfast-bin

@@ -42,8 +42,8 @@ if (( USER_ONLY == 0 )); then
   fi
 
   if command -v paccache >/dev/null 2>&1; then
-    echo "Pruning pacman package cache (keeping 2 versions)..."
-    run_privileged paccache -rk2 || true
+    echo "Pruning pacman package cache (keeping 1 version)..."
+    run_privileged paccache -rk1 || true
     run_privileged paccache -ruk0 || true
   fi
 
@@ -75,6 +75,10 @@ if command -v npm >/dev/null 2>&1; then
   npm cache clean --force >/dev/null 2>&1 || true
 elif [[ -d "$HOME/.npm/_cacache" ]]; then
   rm -rf "$HOME/.npm/_cacache"
+fi
+
+if command -v flatpak >/dev/null 2>&1; then
+  flatpak uninstall --user --unused -y >/dev/null 2>&1 || true
 fi
 
 if [[ -x "$REPO_DIR/scripts/setup-artcraft-mimes.sh" ]]; then
