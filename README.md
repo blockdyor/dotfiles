@@ -25,7 +25,7 @@ Every folder like `hypr/`, `omarchy/`, or `shell/` mirrors the layout of your ho
 | `nvim` | Neovim config (Omarchy's dynamic `lua/plugins/theme.lua` symlink is intentionally left unmanaged) |
 | `webapps` | `~/.config/mimeapps.list`, custom web app `.desktop` launchers in `~/.local/share/applications/`, and custom web app icons in `~/.local/share/icons/hicolor/256x256/apps/` |
 | `packages/` | Portable personal official packages (`pkglist-official.txt`, hardware/stock Omarchy packages excluded), stock apps to drop (`pkglist-drop.txt`), AUR packages, Omarchy plugin Git URLs, and Flatpak apps |
-| `scripts/` | Helper scripts (`export-lists.sh`, `restore.sh`, `setup-artcraft-mimes.sh`, and `maintenance.sh`) |
+| `scripts/` | Helper scripts (`export-lists.sh`, `restore.sh`, `setup-artcraft-mimes.sh`, `maintenance.sh`, and desktop-only `setup-desktop-drives.sh`) |
 
 ---
 
@@ -190,6 +190,7 @@ Automatic maintenance enabled by `./scripts/restore.sh`:
 - **User timer (weekly):** `dotfiles-maintenance.timer` runs `scripts/maintenance.sh --user-only` at low priority to clean AUR/dev caches (`yay`, `mise`, `uv`, `npm`, `electron`, `node-gyp`, `pnpm`) and refresh ArtCraft MIME entries.
 - **Path watcher (immediate):** `artcraft-mimes.path` watches `~/.local/share/applications/ai.storyteller.*.desktop` and automatically re-runs `scripts/setup-artcraft-mimes.sh` whenever ArtCraft Launcher updates an AppImage.
 - **Background service limits:** `duplicati.service` runs at low priority (`Nice=15`, `IOSchedulingClass=idle`, `CPUQuota=50%`, `MemoryHigh=1G`), and `omarchy-fcitx5.service` + `omarchy-browser-prewarm.service` are masked by `scripts/restore.sh`.
+- **Desktop-only GPU & drive tuning (skipped on Intel laptops):** `scripts/restore.sh` applies `GSK_RENDERER=ngl` to Hylki Flatpak only when an AMD GPU (`0x1002`) is detected, and `./scripts/setup-desktop-drives.sh` restores `/etc/udev/rules.d/90-hdd-tuning.rules` (`bfq`, ICY BOX readahead & suspend/wake spin-down) and `/mnt/wd-blue` + `/mnt/icy-box` `/etc/fstab` entries on this desktop.
 
 Run the full cleanup script manually anytime (including `sudo` pacman cache pruning and orphan removal):
 

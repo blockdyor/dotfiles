@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Desktop-only setup for this machine's internal WD Blue SATA HDD and external
+# ICY BOX IB-RD3620 USB RAID 0 enclosure (not needed on laptops).
+# - Installs /etc/udev/rules.d/90-hdd-tuning.rules (BFQ scheduler for spinning
+#   HDDs, 4096 KiB readahead, and suspend/wake/shutdown spin-down for ICY BOX)
+# - Adds /mnt/wd-blue and /mnt/icy-box to /etc/fstab if those UUIDs are present
+
+WD_BLUE_UUID="7dc9879f-67ee-4a59-9941-c1be333df94b"
+ICY_BOX_UUID="f9134eeb-196f-429d-9f30-3f9cd270a6fc"
+
+run_privileged() {
+  if (( EUID == 0 )); then
+    "$@"
+  else
+    sudo "$@"
+  fi
+}
+
+echo "Installing /etc/udev/rules.d/90-hdd-tuning.rules..."
+run_privileged tee /etc/udev/rules.d/90-hdd-tuning.rules >/dev/null <<'EOF'
+# Use BFQ scheduler on spinning HDDs (keeps desktop responsive under heavy writes)
+ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"
+
+# Increase sequential readahead on ICY BOX IB-RD3620 hardware RAID 0 enclosure
+ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="sd[a-z]", ATTRS{idVendor}=="152d", ATTRS{idProduct}=="0569", ATTR{bdi/read_ahead_kb}="4096"
+
+# Cleanly spin down ICY BOX IB-RD3620 RAID enclosure on system suspend/shutdown and spin up on wake
+ACTION=="add|change", SUBSYSTEM=="scsi_disk", ATTRS{idVendor}=="152d", ATTRS{idProduct}=="0569", ATTR{manage_system_start_stop}="1", ATTR{manage_shutdown}="1", ATTR{allow_restart}="1"
+EOF
+
+run_privileged udevadm control --reload-rules
+run_privileged udevadm trigger --subsystem-match=block --action=change
+run_privileged udevadm trigger --subsystem-match=scsi_disk --action=change
+
+fstab_changed=0
+
+if blkid -U "$WD_BLUE_UUID" >/dev/null 2>&1; then
+  run_privileged install -d -m 0755 /mnt/wd-blue
+  if ! grep -q "$WD_BLUE_UUID" /etc/fstab; then
+    printf '\n# Western Digital Caviar Blue 320GB internal SATA HDD\nUUID=%s\t/mnt/wd-blue\text4\tdefaults,noatime,commit=60,nofail,x-systemd.automount,x-systemd.device-timeout=5,x-gvfs-show,x-gvfs-name=WD%%20Blue\t0 2\n' "$WD_BLUE_UUID" | run_privileged tee -a /etc/fstab >/dev/null
+    fstab_changed=1
+  fi
+else
+  echo "WD Blue ($WD_BLUE_UUID) not detected on this machine; skipping /mnt/wd-blue."
+fi
+
+if blkid -U "$ICY_BOX_UUID" >/dev/null 2>&1; then
+  run_privileged install -d -m 0755 /mnt/icy-box
+  if ! grep -q "$ICY_BOX_UUID" /etc/fstab; then
+    printf '\n# ICY BOX IB-RD3620 external USB RAID 0\nUUID=%s\t/mnt/icy-box\text4\tdefaults,noatime,nofail,x-systemd.automount,x-systemd.device-timeout=5,x-gvfs-show,x-gvfs-name=ICY%%20BOX\t0 2\n' "$ICY_BOX_UUID" | run_privileged tee -a /etc/fstab >/dev/null
+    fstab_changed=1
+  fi
+else
+  echo "ICY BOX ($ICY_BOX_UUID) not detected on this machine; skipping /mnt/icy-box."
+fi
+
+if (( fstab_changed == 1 )); then
+  run_privileged systemctl daemon-reload
+  run_privileged systemctl restart 'mnt-wd\x2dblue.automount' 'mnt-icy\x2dbox.automount' 2>/dev/null || true
+fi
+
+echo "Desktop drive setup complete."
