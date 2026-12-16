@@ -45,13 +45,16 @@ if command -v systemctl >/dev/null 2>&1; then
   fi
 fi
 
-# Desktop-only (AMD GPU, PCI vendor 0x1002): use GTK4 OpenGL renderer for Hylki
-# Flatpak to avoid Vulkan stutter on AMD Vega (skipped on Intel/NVIDIA laptops).
-if command -v flatpak >/dev/null 2>&1 \
-  && flatpak info --user co.hyprlab.Hylki >/dev/null 2>&1 \
-  && grep -qix '0x1002' /sys/class/drm/card*/device/vendor 2>/dev/null; then
-  echo "AMD GPU detected: setting GSK_RENDERER=ngl override for Hylki Flatpak..."
-  flatpak override --user --env=GSK_RENDERER=ngl co.hyprlab.Hylki
+# Desktop-only (AMD GPU, PCI vendor 0x1002): use GTK4 OpenGL renderer (ngl)
+# for Hylki Flatpak and native GTK4 apps to avoid Vulkan stutter on AMD Vega
+# (automatically skipped on Intel/NVIDIA laptops).
+if grep -qix '0x1002' /sys/class/drm/card*/device/vendor 2>/dev/null; then
+  echo "AMD GPU detected: configuring GTK4 OpenGL renderer (GSK_RENDERER=ngl)..."
+  mkdir -p "$HOME/.config/uwsm/env.d"
+  printf 'export GSK_RENDERER=ngl\n' > "$HOME/.config/uwsm/env.d/90-amd-vega.conf"
+  if command -v flatpak >/dev/null 2>&1 && flatpak info --user co.hyprlab.Hylki >/dev/null 2>&1; then
+    flatpak override --user --env=GSK_RENDERER=ngl co.hyprlab.Hylki
+  fi
 fi
 
 echo ""
