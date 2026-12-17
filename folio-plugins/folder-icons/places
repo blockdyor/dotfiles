@@ -22,12 +22,8 @@ add_place "~/Applications" "icons/applications.svg" "$HOME/Applications"
 add_place "~/dotfiles"     "icons/dotfiles.svg"     "$HOME/dotfiles"
 add_place "~/Downloads"    "downloads"              "$HOME/Downloads"
 add_place "/mnt/icy-box/downloads" "downloads"      "/mnt/icy-box/downloads"
-add_place "~/Games"        "icons/games.svg"        "$HOME/Games"
-add_place "~/Mail"         "icons/mail.svg"         "$HOME/Mail"
 add_place "~/obsidian"     "icons/obsidian.svg"     "$HOME/obsidian"
 add_place "~/Projects"     "icons/projects.svg"     "$HOME/Projects"
 add_place "~/syncthing"    "icons/syncthing.svg"    "$HOME/syncthing"
-add_place "~/Wallpapers"   "icons/wallpapers.svg"   "$HOME/Wallpapers"
-add_place "~/Work"         "icons/work.svg"         "$HOME/Work"
 
 printf ']}\n'
