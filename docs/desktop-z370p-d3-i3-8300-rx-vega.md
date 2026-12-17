@@ -1,0 +1,147 @@
+# Desktop (Gigabyte Z370P D3 · Intel i3-8300 · AMD RX Vega) — Omarchy Setup Guide
+
+Hardware-specific BIOS, installation, and restore guide for this desktop running [Omarchy](https://omarchy.org/) on the `main` branch of this repository.
+
+---
+
+## Hardware Profile
+
+| Component | Specification |
+|-----------|---------------|
+| **Motherboard** | Gigabyte `Z370P D3` (`Z370P D3-CF`, BIOS `F15a`) |
+| **CPU** | Intel Core `i3-8300` (4C/4T, 3.70 GHz, `intel_pstate`) |
+| **RAM** | 16 GiB DDR4-2400 Dual Channel (2×8 GiB Crucial Ballistix: `BLS8G4D26BFSEK` + `BLS8G4D240FSE`) |
+| **GPU** | MSI AMD Radeon `RX Vega 56/64` (8 GiB HBM2, PCIe 3.0 x16, ReBAR active, VA-API H.264/HEVC) |
+| **Display** | MSI `MAG272CQR` 2560×1440 @ 164.80 Hz (VA panel, DisplayPort + monitor headphone jack) |
+| **Root SSD** | Samsung 970 NVMe (PCIe 3.0 x4, LUKS + Btrfs `zstd:1,noatime,ssd`) |
+| **Internal HDD** | Western Digital Caviar Blue 320 GB SATA (`WD Blue`, `ext4`, `/mnt/wd-blue`) |
+| **External RAID** | ICY BOX `IB-RD3620` USB 3.0 Hardware RAID 0 (`152d:0569`, `ICY BOX`, `ext4`, `/mnt/icy-box`) |
+
+---
+
+## 1. BIOS Setup (Gigabyte Z370P D3)
+
+Press **`Del`** at boot to enter BIOS (or **`F12`** for the one-time boot menu):
+
+- **BIOS → Secure Boot → `Disabled`**
+  Required for the Omarchy USB installer and to keep Limine's bootable Btrfs snapshot menu.
+- **Peripherals → Above 4G Decoding → `Enabled`** and **Re-Size BAR Support → `Auto`/`Enabled`**
+  Exposes the full 8 GiB HBM2 VRAM to the CPU on RX Vega.
+- **Peripherals → SATA Configuration → `AHCI`**
+  Ensure SATA is in AHCI mode (not RAID/RST) so Linux sees the internal WD Blue HDD directly.
+- **M.I.T. → Memory:** `2400 MHz` Dual Channel (rated maximum for the `i3-8300` and the 2400 MT/s Crucial stick).
+- **BIOS → Fast Boot → `Disabled`**
+  Keeps `Del`/`F12` boot keys responsive every time.
+
+---
+
+## 2. During Omarchy Installation
+
+- **Disk & encryption:** Install onto the **Samsung 970 NVMe** with **LUKS encryption + Btrfs** (leave the internal `WD Blue` and external `ICY BOX` untouched/unplugged during install to avoid wiping data).
+- **Drivers:** Omarchy automatically configures the open-source AMD stack (`amdgpu`, `mesa`, `vulkan-radeon`, VA-API hardware decode).
+
+---
+
+## 3. Restore Dotfiles & Applications (`main` Branch)
+
+```bash
+omarchy pkg add stow
+git clone https://github.com/blockdyor/dotfiles.git ~/dotfiles
+cd ~/dotfiles
+
+# Replace stock Omarchy defaults with your saved configs and run restore.sh
+stow --adopt hypr omarchy shell git terminals tools nvim webapps
+git checkout -- .
+./scripts/restore.sh
+```
+
+Drop unwanted stock bloat and reinstall personal packages, plugins, and Flatpaks:
+
+```bash
+cd ~/dotfiles
+
+xargs -a packages/pkglist-drop.txt omarchy pkg drop
+xargs -a packages/pkglist-official.txt omarchy pkg add
+xargs -a packages/pkglist-aur.txt omarchy pkg aur add
+
+while read -r url; do
+  [[ -n "$url" ]] && omarchy plugin add "$url"
+done < packages/omarchy-plugins.txt
+
+flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+while read -r scope src ref; do
+  [[ -n "$scope" ]] && flatpak install -y "--$scope" "$src" "$ref"
+done < packages/flatpaks.txt
+```
+
+---
+
+## 4. Desktop-Only Hardware Tuning & Fixes
+
+### 1. Drives, I/O Schedulers & AMD HDMI Audio Keep-Alive
+Run the desktop-only helper script (safe no-op on other machines; checks exact drive UUIDs and PCI ID `1002:aaf8`):
+
+```bash
+cd ~/dotfiles
+./scripts/setup-desktop-drives.sh
+```
+
+What this configures:
+- **`/etc/udev/rules.d/90-hdd-tuning.rules`** *(named `90-*` so it runs after Omarchy's `60-omarchy-io-scheduler.rules`)*:
+  - Forces **`bfq`** scheduler on spinning HDDs (`rotational==1`) while keeping the Samsung 970 NVMe on **`kyber`**.
+  - Sets `read_ahead_kb=4096` and clean suspend/wake/shutdown spin-down (`manage_system_start_stop=1`, `manage_shutdown=1`, `allow_restart=1`) for the **ICY BOX `152d:0569`** USB RAID 0 enclosure.
+- **`/etc/fstab` automounts:** Mounts `/mnt/wd-blue` and `/mnt/icy-box` on demand (`noatime,nofail,x-systemd.automount,x-gvfs-show`) so boot never stalls if the USB RAID is unplugged.
+- **AMD Vega DisplayPort/HDMI audio dropout fix:**
+  - Installs `/etc/modprobe.d/90-amd-hdmi-audio.conf` (`options snd_hda_intel power_save=0 power_save_controller=N`) and `/etc/udev/rules.d/90-amd-hdmi-audio.rules` (`power/control="on"` for `1002:aaf8`).
+  - Paired with `~/.config/wireplumber/wireplumber.conf.d/51-amd-hdmi-no-suspend.conf` (`session.suspend-timeout-seconds = 0`, installed automatically by `restore.sh`), this stops audio from dropping out on the MSI monitor's headphone jack after idle silence.
+
+### 2. AMD RX Vega GTK4 Renderer (`GSK_RENDERER=ngl`)
+Applied automatically by `./scripts/restore.sh` whenever an AMD GPU (`0x1002`) is detected:
+- Sets `export GSK_RENDERER=ngl` in `~/.config/uwsm/env.d/90-amd-vega.conf` and applies it to the `co.hyprlab.Hylki` Flatpak.
+- Avoids GTK4 Vulkan renderer stutter on RX Vega and roughly halves Hylki's memory usage.
+
+### 3. MSI MAG272CQR Display Note (Keep VRR Disabled)
+- Leave `misc.vrr = 0` in `hypr/.config/hypr/monitors.lua`. Enabling VRR (`vrr = 1` or `2`) causes visible fullscreen brightness flickering on this VA panel.
+
+### 4. Power Profile & LAN Syncthing Firewall Rules
+```bash
+# Keep desktop CPU in performance mode
+omarchy powerprofiles set ac performance
+
+# Allow direct local LAN Syncthing sync/discovery through UFW (avoids slow public relays)
+sudo ufw allow in from 192.168.0.0/16 to any port 22000 proto tcp comment 'Syncthing LAN'
+sudo ufw allow in from 192.168.0.0/16 to any port 22000 proto udp comment 'Syncthing LAN QUIC'
+sudo ufw allow in from 192.168.0.0/16 to any port 21027 proto udp comment 'Syncthing LAN discovery'
+sudo ufw allow in from fe80::/10 to any port 22000 proto tcp comment 'Syncthing LAN v6'
+sudo ufw allow in from fe80::/10 to any port 22000 proto udp comment 'Syncthing LAN QUIC v6'
+sudo ufw allow in from fe80::/10 to any port 21027 proto udp comment 'Syncthing LAN discovery v6'
+```
+
+### 5. Reload & Reboot
+```bash
+hyprctl reload && omarchy restart shell
+```
+*(Reboot once after running `setup-desktop-drives.sh` so `snd_hda_intel` picks up the modprobe options cleanly.)*
+
+---
+
+## 5. Quick Health & Verification Commands
+
+```bash
+# Verify I/O schedulers (nvme0n1 = kyber, sda/sdb = bfq)
+grep . /sys/block/{nvme0n1,sda,sdb}/queue/scheduler 2>/dev/null
+
+# Verify AMD Vega HDMI audio power saving is off (0 / N / on)
+cat /sys/module/snd_hda_intel/parameters/power_save \
+    /sys/module/snd_hda_intel/parameters/power_save_controller
+for d in /sys/bus/pci/devices/*; do
+  [[ "$(cat "$d/vendor" 2>/dev/null):$(cat "$d/device" 2>/dev/null)" == "0x1002:0xaaf8" ]] && echo "$d -> $(cat "$d/power/control")"
+done
+
+# Verify maintenance & integrity timers are active
+systemctl list-timers paccache.timer fstrim.timer btrfs-scrub@-.timer --no-pager
+systemctl --user list-timers dotfiles-maintenance.timer --no-pager
+
+# Verify Btrfs chunk balance & health
+btrfs filesystem df /
+```

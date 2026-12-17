@@ -26,7 +26,7 @@ Every folder like `hypr/`, `omarchy/`, or `shell/` mirrors the layout of your ho
 | `webapps` | `~/.config/mimeapps.list`, custom web app `.desktop` launchers in `~/.local/share/applications/`, and custom web app icons in `~/.local/share/icons/hicolor/256x256/apps/` |
 | `packages/` | Portable personal official packages (`pkglist-official.txt`, hardware/stock Omarchy packages excluded), stock apps to drop (`pkglist-drop.txt`), AUR packages, Omarchy plugin Git URLs, and Flatpak apps |
 | `scripts/` | Helper scripts (`export-lists.sh`, `restore.sh`, `setup-artcraft-mimes.sh`, `maintenance.sh`, and desktop-only `setup-desktop-drives.sh`) |
-| `docs/` | Machine-specific guides (e.g., [ThinkPad T14 Setup Guide](docs/thinkpad-t14-setup.md)) |
+| `docs/` | Machine-specific guides ([Desktop: Z370P D3 · i3-8300 · RX Vega](docs/desktop-z370p-d3-i3-8300-rx-vega.md), [ThinkPad T14](docs/thinkpad-t14-setup.md)) |
 
 ---
 
