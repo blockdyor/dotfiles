@@ -12,7 +12,7 @@ Hardware-specific BIOS, installation, and restore guide for this desktop running
 | **CPU** | Intel Core `i3-8300` (4C/4T, 3.70 GHz, `intel_pstate`) |
 | **RAM** | 16 GiB DDR4-2400 Dual Channel (2×8 GiB Crucial Ballistix: `BLS8G4D26BFSEK` + `BLS8G4D240FSE`) |
 | **GPU** | MSI AMD Radeon `RX Vega 56/64` (8 GiB HBM2, PCIe 3.0 x16, ReBAR active, VA-API H.264/HEVC) |
-| **Display** | MSI `MAG272CQR` 2560×1440 @ 164.80 Hz (VA panel, DisplayPort + monitor headphone jack) |
+| **Display** | MSI `MAG272CQR` 2560×1440 @ 144 Hz (`143.97 Hz` recommended over DP 1.2; VA panel, monitor headphone jack) |
 | **Root SSD** | Samsung 970 NVMe (PCIe 3.0 x4, LUKS + Btrfs `zstd:1,noatime,ssd`) |
 | **Internal HDD** | Western Digital Caviar Blue 320 GB SATA (`WD Blue`, `ext4`, `/mnt/wd-blue`) |
 | **External RAID** | ICY BOX `IB-RD3620` USB 3.0 Hardware RAID 0 (`152d:0569`, `ICY BOX`, `ext4`, `/mnt/icy-box`) |
@@ -112,8 +112,9 @@ Applied automatically by `./scripts/restore.sh` whenever an AMD GPU (`0x1002`) i
 - Sets `export GSK_RENDERER=ngl` in `~/.config/uwsm/env.d/90-amd-vega.conf` and applies it to the `co.hyprlab.Hylki` Flatpak.
 - Avoids GTK4 Vulkan renderer stutter on RX Vega and roughly halves Hylki's memory usage.
 
-### 3. MSI MAG272CQR Display Note (Keep VRR Disabled)
-- Leave `misc.vrr = 0` in `hypr/.config/hypr/monitors.lua`. Enabling VRR (`vrr = 1` or `2`) causes visible fullscreen brightness flickering on this VA panel.
+### 3. MSI MAG272CQR Display Settings (144 Hz, VRR/FreeSync Off)
+- **Use `143.97 Hz` (144 Hz)** in the top-bar Display widget (`omarchy.monitor`, saved per-machine in `~/.local/state/omarchy/monitors/settings` so laptops stay unaffected): `2560×1440 @ 165 Hz` saturates ~96% of DisplayPort 1.2 bandwidth and leaves a tiny vblank window on RX Vega, which can trigger brief black-screen re-syncs. Running at 144 Hz (~83% DP 1.2 load) eliminates the dropouts.
+- **Keep VRR / FreeSync disabled** (`misc.vrr = 0` in `hypr/.config/hypr/monitors.lua`, plus FreeSync Off in the monitor OSD): enabling VRR causes fullscreen brightness flicker on this VA panel.
 
 ### 4. Power Profile & LAN Syncthing Firewall Rules
 ```bash
