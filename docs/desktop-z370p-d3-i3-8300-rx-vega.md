@@ -21,7 +21,7 @@ Hardware-specific BIOS, installation, and restore guide for this desktop running
 
 ## 1. BIOS Setup (Gigabyte Z370P D3)
 
-Press **`Del`** at boot to enter BIOS (or **`F12`** for the one-time boot menu):
+Press **`Del`** at boot to enter BIOS (or run `omarchy system firmware` from Linux; **`F12`** opens the one-time boot menu):
 
 - **BIOS → Secure Boot → `Disabled`**
   Required for the Omarchy USB installer and to keep Limine's bootable Btrfs snapshot menu.
@@ -32,6 +32,17 @@ Press **`Del`** at boot to enter BIOS (or **`F12`** for the one-time boot menu):
 - **M.I.T. → Memory:** `2400 MHz` Dual Channel (rated maximum for the `i3-8300` and the 2400 MT/s Crucial stick).
 - **BIOS → Fast Boot → `Disabled`**
   Keeps `Del`/`F12` boot keys responsive every time.
+
+### Quiet Fan Curve (**M.I.T. → Smart Fan 5 Settings**)
+Linux's mainline `it87` driver does not expose this board's `IT8686E` Super I/O fan headers by default, so configuring curves in Smart Fan 5 is the cleanest permanent way to keep CPU and case fans quiet (works across BIOS, LUKS, Linux, and suspend/wake with zero extra software):
+
+- Inspect live RPMs on **`CPU_FAN`** and **`SYS_FAN1`–`SYS_FAN3`** — any header spinning at 1400+ RPM while idle (~35–40°C) is the noise source.
+- For each connected fan header:
+  - **Fan Control Mode:** **`Auto`** (or **`Voltage`** for 3-pin DC fans, **`PWM`** for 4-pin fans — a 3-pin fan on a header forced to `PWM` runs at 100% nonstop).
+  - **Fan Speed Control:** **`Silent`** (or **`Manual`** with a flat ~30–35% floor up to 55°C, ramping to ~75–85% at 75°C).
+  - **Temperature Interval:** **`3`** (prevents fans from revving up/down on brief CPU spikes).
+  - **Temperature Input (`SYS_FAN*` only):** **`System 1`** instead of `CPU` so case fans stay steady and quiet during short CPU bursts.
+- Press **`F10`** to Save & Exit.
 
 ---
 
