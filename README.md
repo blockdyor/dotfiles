@@ -24,7 +24,7 @@ Every folder like `hypr/`, `omarchy/`, or `shell/` mirrors the layout of your ho
 | `tools` | `btop` (`btop.conf`), `lazygit`, and systemd user units (`dotfiles-maintenance.timer`, `artcraft-mimes.path`, `duplicati.service` resource limits) |
 | `nvim` | Neovim config (Omarchy's dynamic `lua/plugins/theme.lua` symlink is intentionally left unmanaged) |
 | `webapps` | `~/.config/mimeapps.list`, custom web app `.desktop` launchers in `~/.local/share/applications/`, and custom web app icons in `~/.local/share/icons/hicolor/256x256/apps/` |
-| `folio-plugins/` | Custom [Folio](https://omarchy.org/) file manager plugins (`folder-icons` for theme-colored Home sidebar icons, copied as real files by `scripts/restore.sh`) |
+| `folio-plugins/` | Custom [Folio](https://omarchy.org/) file manager plugins (`folder-icons` for theme-colored Home sidebar icons, `network` for mDNS LAN SMB / CasaOS discovery — copied as real files by `scripts/restore.sh`) |
 | `packages/` | Portable personal official packages (`pkglist-official.txt`, hardware/stock Omarchy packages excluded), stock apps to drop (`pkglist-drop.txt`), AUR packages, Omarchy plugin Git URLs, and Flatpak apps |
 | `scripts/` | Helper scripts (`export-lists.sh`, `restore.sh`, `setup-artcraft-mimes.sh`, `maintenance.sh`, and desktop-only `setup-desktop-drives.sh`) |
 | `docs/` | Machine-specific guides ([Desktop: Z370P D3 · i3-8300 · RX Vega](docs/desktop-z370p-d3-i3-8300-rx-vega.md), [ThinkPad T14](docs/thinkpad-t14-setup.md)) |
