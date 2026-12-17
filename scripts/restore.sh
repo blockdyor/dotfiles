@@ -36,6 +36,22 @@ if [[ -x "$REPO_DIR/scripts/setup-artcraft-mimes.sh" ]]; then
   "$REPO_DIR/scripts/setup-artcraft-mimes.sh"
 fi
 
+# Install local Folio plugins as real files (Folio rejects symlinked plugin scripts outside the plugin folder)
+if [[ -d "$REPO_DIR/folio-plugins" ]]; then
+  echo "Installing Folio plugins..."
+  mkdir -p "$HOME/.local/share/folio/plugins"
+  chmod 755 "$HOME/.local/share/folio" "$HOME/.local/share/folio/plugins"
+  for plugin_src in "$REPO_DIR/folio-plugins"/*; do
+    [[ -d "$plugin_src" ]] || continue
+    plugin_dst="$HOME/.local/share/folio/plugins/$(basename "$plugin_src")"
+    rm -rf "$plugin_dst"
+    cp -a "$plugin_src" "$plugin_dst"
+    find "$plugin_dst" -type d -exec chmod 755 {} +
+    find "$plugin_dst" -type f ! -perm -u+x -exec chmod 644 {} +
+    find "$plugin_dst" -type f -perm -u+x -exec chmod 755 {} +
+  done
+fi
+
 if command -v systemctl >/dev/null 2>&1; then
   timers_to_enable=()
   for timer in paccache.timer fstrim.timer; do

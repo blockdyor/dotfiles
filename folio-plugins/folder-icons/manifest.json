@@ -1,0 +1,7 @@
+{
+  "folio": 1,
+  "poll": {
+    "command": ["./places"],
+    "every": 86400
+  }
+}
