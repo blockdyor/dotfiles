@@ -26,6 +26,7 @@ Every folder like `hypr/`, `omarchy/`, or `shell/` mirrors the layout of your ho
 | `webapps` | `~/.config/mimeapps.list`, custom web app `.desktop` launchers in `~/.local/share/applications/`, and custom web app icons in `~/.local/share/icons/hicolor/256x256/apps/` |
 | `packages/` | Portable personal official packages (`pkglist-official.txt`, hardware/stock Omarchy packages excluded), stock apps to drop (`pkglist-drop.txt`), AUR packages, Omarchy plugin Git URLs, and Flatpak apps |
 | `scripts/` | Helper scripts (`export-lists.sh`, `restore.sh`, `setup-artcraft-mimes.sh`, `maintenance.sh`, and desktop-only `setup-desktop-drives.sh`) |
+| `docs/` | Machine-specific guides (e.g., [ThinkPad T14 Setup Guide](docs/thinkpad-t14-setup.md)) |
 
 ---
 
@@ -161,6 +162,8 @@ done < packages/flatpaks.txt
 *(To copy AI coding-agent logins from an old Omarchy machine to a new one without putting tokens in Git, use `omarchy agent account copy <ssh-host>`.)*
 
 ### 5. Laptop-Specific Adjustments (Multi-Machine Workflow)
+For the full ThinkPad T14 BIOS, installation, firmware, battery threshold, and post-install checklist, see **[docs/thinkpad-t14-setup.md](docs/thinkpad-t14-setup.md)**.
+
 CPU power profiles (`~/.local/state/omarchy/powerprofiles/`) and lid-close behavior are machine-local and are **not** overwritten by this repo. When restoring onto a laptop (e.g., ThinkPad T14):
 
 1. **Keep laptop tweaks on a separate branch** (so `main` stays shared without overwriting desktop settings):
