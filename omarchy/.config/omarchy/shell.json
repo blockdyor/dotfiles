@@ -93,10 +93,6 @@
     "lock": 999999,
     "screensaver": 999999
   },
-  "plugins": [
-    {
-      "id": "chispes.agent-gemini"
-    }
-  ],
+  "plugins": [],
   "version": 1
 }

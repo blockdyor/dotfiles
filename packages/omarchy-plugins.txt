@@ -1,2 +1,1 @@
-https://github.com/Chispes/omarchy-agent-gemini.git
 https://github.com/Saiiiiiph/update-center.git
