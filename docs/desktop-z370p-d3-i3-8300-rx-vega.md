@@ -102,6 +102,7 @@ What this configures:
   - Forces **`bfq`** scheduler on spinning HDDs (`rotational==1`) while keeping the Samsung 970 NVMe on **`kyber`**.
   - Sets `read_ahead_kb=4096` and clean suspend/wake/shutdown spin-down (`manage_system_start_stop=1`, `manage_shutdown=1`, `allow_restart=1`) for the **ICY BOX `152d:0569`** USB RAID 0 enclosure.
 - **`/etc/fstab` automounts:** Mounts `/mnt/wd-blue` and `/mnt/icy-box` on demand (`noatime,nofail,x-systemd.automount,x-gvfs-show`) so boot never stalls if the USB RAID is unplugged.
+- **Desktop-only Downloads redirection (`/mnt/icy-box/downloads`):** Sets `XDG_DOWNLOAD_DIR="/mnt/icy-box/downloads"`, symlinks `~/Downloads -> /mnt/icy-box/downloads`, and grants Hylki Flatpak `--filesystem=/mnt/icy-box/downloads` so Brave, Signal, Hylki, ZapFast, and all XDG/GTK/Qt apps save directly to the ICY BOX (never applied on laptops).
 - **AMD Vega DisplayPort/HDMI audio dropout fix:**
   - Installs `/etc/modprobe.d/90-amd-hdmi-audio.conf` (`options snd_hda_intel power_save=0 power_save_controller=N`) and `/etc/udev/rules.d/90-amd-hdmi-audio.rules` (`power/control="on"` for `1002:aaf8`).
   - Paired with `~/.config/wireplumber/wireplumber.conf.d/51-amd-hdmi-no-suspend.conf` (`session.suspend-timeout-seconds = 0`, installed automatically by `restore.sh`), this stops audio from dropping out on the MSI monitor's headphone jack after idle silence.

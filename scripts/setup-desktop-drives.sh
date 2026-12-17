@@ -75,4 +75,44 @@ if (( fstab_changed == 1 )); then
   run_privileged systemctl restart 'mnt-wd\x2dblue.automount' 'mnt-icy\x2dbox.automount' 2>/dev/null || true
 fi
 
+# Desktop-only: point XDG Downloads, ~/Downloads, and Hylki Flatpak to ICY BOX
+if blkid -U "$ICY_BOX_UUID" >/dev/null 2>&1; then
+  ICY_DOWNLOADS="/mnt/icy-box/downloads"
+  mkdir -p "$ICY_DOWNLOADS"
+  if command -v xdg-user-dirs-update >/dev/null 2>&1; then
+    xdg-user-dirs-update --set DOWNLOAD "$ICY_DOWNLOADS"
+  fi
+  if [[ -L "$HOME/Downloads" ]]; then
+    if [[ "$(readlink -f "$HOME/Downloads")" != "$ICY_DOWNLOADS" ]]; then
+      ln -sfn "$ICY_DOWNLOADS" "$HOME/Downloads"
+    fi
+  elif [[ -d "$HOME/Downloads" ]]; then
+    shopt -s dotglob nullglob
+    existing=("$HOME/Downloads"/*)
+    if (( ${#existing[@]} > 0 )); then
+      mv -n "${existing[@]}" "$ICY_DOWNLOADS/"
+    fi
+    shopt -u dotglob nullglob
+    rmdir "$HOME/Downloads" && ln -s "$ICY_DOWNLOADS" "$HOME/Downloads"
+  elif [[ ! -e "$HOME/Downloads" ]]; then
+    ln -s "$ICY_DOWNLOADS" "$HOME/Downloads"
+  fi
+  if command -v flatpak >/dev/null 2>&1 && flatpak info --user co.hyprlab.Hylki >/dev/null 2>&1; then
+    flatpak override --user --filesystem="$ICY_DOWNLOADS" co.hyprlab.Hylki
+  fi
+  if [[ -f "$HOME/.config/zapfast/settings.json" ]] && command -v python3 >/dev/null 2>&1; then
+    python3 - "$HOME/.config/zapfast/settings.json" "$ICY_DOWNLOADS" <<'PY'
+import json, sys
+p, target = sys.argv[1], sys.argv[2]
+with open(p, "r") as f:
+    d = json.load(f)
+if d.get("download_folder") != target:
+    d["download_folder"] = target
+    with open(p, "w") as f:
+        json.dump(d, f, indent=2)
+        f.write("\n")
+PY
+  fi
+fi
+
 echo "Desktop drive setup complete."
