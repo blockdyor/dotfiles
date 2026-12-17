@@ -20,6 +20,11 @@ if command -v gtk-update-icon-cache >/dev/null 2>&1 && [[ -d "$HOME/.local/share
   gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" &>/dev/null || true
 fi
 
+if command -v omarchy >/dev/null 2>&1 && [[ -f "$HOME/.config/omarchy/backgrounds/black.png" ]]; then
+  echo "Applying blank black wallpaper..."
+  omarchy theme bg set "$HOME/.config/omarchy/backgrounds/black.png" >/dev/null 2>&1 || true
+fi
+
 # Remove unused stock Omarchy web apps / launchers that come on fresh installs
 for unused_app in \
   "Basecamp.desktop" "Discord.desktop" "Game Vibes.desktop" \
