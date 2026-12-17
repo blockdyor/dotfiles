@@ -186,7 +186,7 @@ CPU power profiles (`~/.local/state/omarchy/powerprofiles/`) and lid-close behav
 ## System Maintenance
 
 Automatic maintenance enabled by `./scripts/restore.sh`:
-- **System timers (weekly):** `paccache.timer` (prunes `/var/cache/pacman/pkg`) and `fstrim.timer` (SSD TRIM).
+- **System timers:** `paccache.timer` (weekly, prunes `/var/cache/pacman/pkg`), `fstrim.timer` (weekly SSD TRIM), and `btrfs-scrub@-.timer` (monthly Btrfs integrity scrub on `/`, enabled automatically when `/` is Btrfs).
 - **User timer (weekly):** `dotfiles-maintenance.timer` runs `scripts/maintenance.sh --user-only` at low priority to clean AUR/dev caches (`yay`, `mise`, `uv`, `npm`, `electron`, `node-gyp`, `pnpm`) and refresh ArtCraft MIME entries.
 - **Path watcher (immediate):** `artcraft-mimes.path` watches `~/.local/share/applications/ai.storyteller.*.desktop` and automatically re-runs `scripts/setup-artcraft-mimes.sh` whenever ArtCraft Launcher updates an AppImage.
 - **Background service limits:** `duplicati.service` runs at low priority (`Nice=15`, `IOSchedulingClass=idle`, `CPUQuota=50%`, `MemoryHigh=1G`), and `omarchy-fcitx5.service` + `omarchy-browser-prewarm.service` are masked by `scripts/restore.sh`.

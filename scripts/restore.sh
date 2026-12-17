@@ -43,6 +43,11 @@ if command -v systemctl >/dev/null 2>&1; then
       timers_to_enable+=("$timer")
     fi
   done
+  if [[ "$(findmnt -no FSTYPE / 2>/dev/null)" == "btrfs" ]] && \
+     systemctl list-unit-files btrfs-scrub@.timer >/dev/null 2>&1 && \
+     ! systemctl is-enabled btrfs-scrub@-.timer >/dev/null 2>&1; then
+    timers_to_enable+=(btrfs-scrub@-.timer)
+  fi
   if (( ${#timers_to_enable[@]} > 0 )); then
     echo "Enabling maintenance timers: ${timers_to_enable[*]}"
     sudo systemctl enable --now "${timers_to_enable[@]}"
