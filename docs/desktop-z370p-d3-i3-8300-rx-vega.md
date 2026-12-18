@@ -84,7 +84,7 @@ Applied by `./scripts/restore.sh --profile desktop --setup` whenever an AMD GPU 
 
 ### 3. MSI MAG272CQR Display Settings (144 Hz, VRR/FreeSync Off)
 - **Use `143.97 Hz` (144 Hz)** in the top-bar Display widget (`omarchy.monitor`, saved per-machine in `~/.local/state/omarchy/monitors/settings` so laptops stay unaffected): `2560×1440 @ 165 Hz` saturates ~96% of DisplayPort 1.2 bandwidth and leaves a tiny vblank window on RX Vega, which can trigger brief black-screen re-syncs. Running at 144 Hz (~83% DP 1.2 load) eliminates the dropouts.
-- **Keep VRR / FreeSync disabled** (`misc.vrr = 0` in `hypr/.config/hypr/monitors.lua`, plus FreeSync Off in the monitor OSD): enabling VRR causes fullscreen brightness flicker on this VA panel.
+- **Keep VRR / FreeSync disabled** (`misc.vrr = 0` in `profiles/desktop/.config/hypr/monitors.lua`, plus FreeSync Off in the monitor OSD): enabling VRR causes fullscreen brightness flicker on this VA panel.
 
 ### 4. Power Profile & LAN Syncthing Firewall Rules
 ```bash

@@ -33,7 +33,7 @@ gh auth login
 
 ## Upgrade from the old layout
 
-Start with a clean working tree. Save any local edits first, including untracked launchers. The old `laptop` branch remains available for reference. On the ThinkPad set `profile=thinkpad` before the switch.
+Start with a clean working tree. Save any local edits first, including untracked launchers. On the ThinkPad set `profile=thinkpad` before the switch.
 
 ```bash
 cd ~/dotfiles

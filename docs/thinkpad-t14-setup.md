@@ -49,7 +49,7 @@ Power on the ThinkPad and press **`F1`** at the Lenovo logo to enter BIOS:
 
 ## 4. Restore the ThinkPad
 
-Use the [fresh install or existing checkout upgrade](../README.md) with `profile=thinkpad` on `main`. If upgrading from the old laptop branch, record its revision before switching so the migration can recover your local settings. Install packages before optional setup to include hypridle and enable rounded corners.
+Follow the [README](../README.md) with `profile=thinkpad` on `main`. Install packages before optional setup to include hypridle and enable rounded corners.
 
 ## 5. Check the ThinkPad profile
 
