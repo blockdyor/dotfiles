@@ -25,6 +25,12 @@ if command -v omarchy >/dev/null 2>&1 && [[ -f "$HOME/.config/omarchy/background
   omarchy theme bg set "$HOME/.config/omarchy/backgrounds/black.png" >/dev/null 2>&1 || true
 fi
 
+# Remove stock Superwhisper dictation and its panel/links by default
+if command -v omarchy >/dev/null 2>&1 && omarchy pkg present superwhisper-bin; then
+  echo "Removing Superwhisper dictation..."
+  omarchy remove dictation superwhisper || true
+fi
+
 # Remove unused stock Omarchy web apps / launchers that come on fresh installs
 for unused_app in \
   "Basecamp.desktop" "Discord.desktop" "Game Vibes.desktop" \
