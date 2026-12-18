@@ -1,5 +1,7 @@
 # Omarchy dotfiles
 
+[![SonarCloud Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=blockdyor_dotfiles&metric=alert_status)](https://sonarcloud.io/dashboard?id=blockdyor_dotfiles)
+
 Both computers use `main`. GNU Stow links individual files into the home directory. The profile selects the Hyprland input, display, autostart, idle and Omarchy shell settings.
 
 | Profile | Display and input | Idle behaviour |
