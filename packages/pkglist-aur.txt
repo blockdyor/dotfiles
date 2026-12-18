@@ -1,4 +1,3 @@
-ai.storyteller.deckcraft
 artcraft-launcher
 duplicati-bin
 liana-bin

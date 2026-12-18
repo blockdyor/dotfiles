@@ -1,7 +1,6 @@
 [Desktop Entry]
 Version=1.0
 Name=Apple Calendar
-Comment=Apple Calendar
 Exec=omarchy-launch-webapp https://www.icloud.com/calendar/
 StartupWMClass=chrome-www.icloud.com__calendar_-Default
 Terminal=false

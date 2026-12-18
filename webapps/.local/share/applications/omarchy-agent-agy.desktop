@@ -2,8 +2,7 @@
 Version=1.0
 Name=Antigravity
 Comment=Start Antigravity in a terminal
-Exec=omarchy-agent --agent agy --app-id=org.omarchy.agy
-Path=/home/andrea/syncthing/ai/antigravity
+Exec=dotfiles-antigravity
 Icon=omarchy-agent-agy
 X-Omarchy-Titlebar-Icon=omarchy-agent-agy-logo
 StartupWMClass=org.omarchy.agy

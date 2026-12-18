@@ -7,8 +7,19 @@ set -euo pipefail
 #   HDDs, 4096 KiB readahead, and suspend/wake/shutdown spin-down for ICY BOX)
 # - Adds /mnt/wd-blue and /mnt/icy-box to /etc/fstab if those UUIDs are present
 
-WD_BLUE_UUID="7dc9879f-67ee-4a59-9941-c1be333df94b"
-ICY_BOX_UUID="f9134eeb-196f-429d-9f30-3f9cd270a6fc"
+config="$HOME/.config/dotfiles"
+WD_BLUE_UUID=$(<"$config/wd-blue-uuid")
+ICY_BOX_UUID=$(<"$config/icy-box-uuid")
+for uuid in "$WD_BLUE_UUID" "$ICY_BOX_UUID"; do
+  if [[ ! $uuid =~ ^[[:xdigit:]]{8}(-[[:xdigit:]]{4}){3}-[[:xdigit:]]{12}$ ]]; then
+    echo "Expected valid filesystem UUIDs in $config/{wd-blue,icy-box}-uuid" >&2
+    exit 1
+  fi
+done
+if ! blkid -U "$WD_BLUE_UUID" >/dev/null && ! blkid -U "$ICY_BOX_UUID" >/dev/null; then
+  echo "Neither configured drive is present. Skipping desktop tuning."
+  exit 0
+fi
 
 run_privileged() {
   if (( EUID == 0 )); then
@@ -35,7 +46,7 @@ run_privileged udevadm trigger --subsystem-match=block --action=change
 run_privileged udevadm trigger --subsystem-match=scsi_disk --action=change
 
 # Prevent AMD Vega 10 HDMI/DisplayPort audio dropouts after idle silence
-if lspci -d 1002:aaf8 2>/dev/null | grep -q .; then
+if [[ -n $(lspci -d 1002:aaf8 2>/dev/null) ]]; then
   echo "Configuring AMD Vega HDMI audio keep-alive (/etc/modprobe.d + udev)..."
   run_privileged tee /etc/modprobe.d/90-amd-hdmi-audio.conf >/dev/null <<'EOF'
 # Prevent AMD Vega HDMI/DisplayPort audio dropouts after idle silence
@@ -78,6 +89,12 @@ fi
 # Desktop-only: point XDG Downloads, ~/Downloads, and Hylki Flatpak to ICY BOX
 if blkid -U "$ICY_BOX_UUID" >/dev/null 2>&1; then
   ICY_DOWNLOADS="/mnt/icy-box/downloads"
+  # Trigger the automount, then verify the filesystem before moving user data.
+  ls -d /mnt/icy-box/. >/dev/null
+  if [[ $(findmnt -rn -T /mnt/icy-box -o UUID) != "$ICY_BOX_UUID" ]]; then
+    echo "Unexpected filesystem at /mnt/icy-box. Downloads unchanged." >&2
+    exit 1
+  fi
   mkdir -p "$ICY_DOWNLOADS"
   if command -v xdg-user-dirs-update >/dev/null 2>&1; then
     xdg-user-dirs-update --set DOWNLOAD "$ICY_DOWNLOADS"

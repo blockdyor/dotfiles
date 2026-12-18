@@ -1,0 +1,4 @@
+#!/bin/sh
+workspace="$HOME/syncthing/ai/antigravity"
+if [ -d "$workspace" ]; then cd "$workspace" || exit 1; fi
+exec omarchy-agent --agent agy --app-id=org.omarchy.agy

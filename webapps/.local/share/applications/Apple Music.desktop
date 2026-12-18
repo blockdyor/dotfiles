@@ -1,7 +1,6 @@
 [Desktop Entry]
 Version=1.0
 Name=Apple Music
-Comment=Apple Music
 Exec=omarchy-launch-webapp https://music.apple.com/tw/home
 StartupWMClass=chrome-music.apple.com__tw_home-Default
 Terminal=false

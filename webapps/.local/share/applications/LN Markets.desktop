@@ -1,8 +1,7 @@
 [Desktop Entry]
 Version=1.0
 Name=LN Markets
-Comment=LN Markets
-Exec=omarchy-launch-webapp https://app.lnmarkets.com/futures/cross?tab=position
+Exec=omarchy-launch-webapp "https://app.lnmarkets.com/futures/cross?tab=position"
 StartupWMClass=chrome-app.lnmarkets.com__futures_cross-Default
 Terminal=false
 Type=Application

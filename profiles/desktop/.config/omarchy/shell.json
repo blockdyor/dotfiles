@@ -4,7 +4,6 @@
     "layout": {
       "center": [
         {
-          "birthYear": 1989,
           "format": "dddd HH:mm",
           "formatAlt": "d MMMM 'W'ww yyyy",
           "id": "omarchy.clock",

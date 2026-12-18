@@ -1,7 +1,6 @@
 [Desktop Entry]
 Version=1.0
 Name=Tuta Mail
-Comment=Tuta Mail
 Exec=omarchy-launch-webapp https://app.tuta.com/mail/
 StartupWMClass=chrome-app.tuta.com__mail_-Default
 Terminal=false

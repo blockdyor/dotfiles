@@ -7,8 +7,10 @@ mkdir -p "$PKG_DIR"
 
 # Filter out stock Omarchy packages, hardware drivers, and OS base packages so
 # pkglist-official.txt stays portable across desktops and laptops (AMD/Intel).
-ignore_file="$(mktemp)"
-trap 'rm -f "$ignore_file"' EXIT
+export LC_ALL=C
+stage=$(mktemp -d "$PKG_DIR/.export.XXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+ignore_file="$stage/ignore"
 
 {
   if compgen -G "/usr/share/omarchy/install/omarchy-*.packages" >/dev/null; then
@@ -46,34 +48,49 @@ zram-generator
 EOF
 } | sort -u > "$ignore_file"
 
-comm -23 <(pacman -Qqen | sort) "$ignore_file" > "$PKG_DIR/pkglist-official.txt"
-pacman -Qqem | sort > "$PKG_DIR/pkglist-aur.txt"
+# Process substitutions hide failed queries from set -e. Check each producer first.
+pacman -Qqen | sort -u > "$stage/official"
+comm -23 "$stage/official" "$ignore_file" > "$stage/pkglist-official.txt"
+# ArtCraft installs local packages that pacman describes as foreign.
+pacman -Qqem | awk '!/^ai[.]storyteller[.]/' | sort -u > "$stage/pkglist-aur.txt"
 
-: > "$PKG_DIR/omarchy-plugins.txt"
-if [[ -d "$HOME/.config/omarchy/plugins" ]]; then
-  for d in "$HOME/.config/omarchy/plugins"/*/; do
-    [[ -d "$d/.git" ]] || continue
-    url=$(git -C "$d" remote get-url origin 2>/dev/null || true)
-    [[ -n "$url" ]] && echo "$url" >> "$PKG_DIR/omarchy-plugins.txt"
-  done
-  sort -u -o "$PKG_DIR/omarchy-plugins.txt" "$PKG_DIR/omarchy-plugins.txt"
-fi
+plugins="$stage/omarchy-plugins.txt"
+: > "$plugins"
+for d in "$HOME/.config/omarchy/plugins"/*/; do
+  [[ -e "$d/.git" ]] || continue
+  url=$(git -C "$d" remote get-url origin)
+  if [[ ! $url =~ ^https://[a-zA-Z0-9.-]+/[a-zA-Z0-9_./-]+$ ]]; then
+    echo "Expected a public HTTPS plugin URL in $d. Lists unchanged." >&2
+    exit 1
+  fi
+  echo "$url" >> "$plugins"
+done
+sort -u -o "$plugins" "$plugins"
 
-: > "$PKG_DIR/flatpaks.txt"
-if command -v flatpak >/dev/null 2>&1; then
-  while IFS=$'\t' read -r app origin install; do
-    [[ -z "$app" ]] && continue
-    if [[ "$origin" == *-origin ]]; then
-      url="$(flatpak remotes "--$install" --columns=name,url 2>/dev/null | awk -F'\t' -v r="$origin" '$1 == r { print $2; exit }')"
-      if [[ -n "$url" ]]; then
-        echo "$install --from ${url%/}/${app}.flatpakref" >> "$PKG_DIR/flatpaks.txt"
-        continue
-      fi
-    fi
-    echo "$install $origin $app" >> "$PKG_DIR/flatpaks.txt"
-  done < <(flatpak list --app --columns=application,origin,installation 2>/dev/null)
-  sort -u -o "$PKG_DIR/flatpaks.txt" "$PKG_DIR/flatpaks.txt"
-fi
+flatpaks="$stage/flatpaks.txt"
+: > "$flatpaks"
+flatpak list --app --columns=application,origin,installation > "$stage/apps"
+while IFS=$'\t' read -r app origin install; do
+  [[ -n "$app" ]] || continue
+  [[ $install == user || $install == system ]] || exit 1
+  if [[ "$origin" == *-origin ]]; then
+    url=$(flatpak remotes "--$install" --columns=name,url | awk -F'\t' -v r="$origin" '$1 == r { print $2 }')
+    [[ $url =~ ^https://[a-zA-Z0-9./_-]+$ ]] || exit 1
+    echo "$install --from ${url%/}/${app}.flatpakref" >> "$flatpaks"
+  else
+    echo "$install $origin $app" >> "$flatpaks"
+  fi
+done < "$stage/apps"
+sort -u -o "$flatpaks" "$flatpaks"
 
-echo "Updated:"
-wc -l "$PKG_DIR/pkglist-official.txt" "$PKG_DIR/pkglist-aur.txt" "$PKG_DIR/omarchy-plugins.txt" "$PKG_DIR/flatpaks.txt"
+lists=(pkglist-official.txt pkglist-aur.txt omarchy-plugins.txt flatpaks.txt)
+for name in "${lists[@]}"; do
+  if [[ ! -s "$stage/$name" && -s "$PKG_DIR/$name" ]]; then
+    echo "Refusing to empty $name. Check installed apps or clear the file manually." >&2
+    exit 1
+  fi
+done
+for name in "${lists[@]}"; do
+  mv -f -- "$stage/$name" "$PKG_DIR/$name"
+  wc -l "$PKG_DIR/$name"
+done

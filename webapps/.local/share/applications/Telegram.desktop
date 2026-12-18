@@ -1,7 +1,6 @@
 [Desktop Entry]
 Version=1.0
 Name=Telegram
-Comment=Telegram
 Exec=omarchy-launch-webapp https://web.telegram.org/a/
 StartupWMClass=chrome-web.telegram.org__a_-Default
 Terminal=false
