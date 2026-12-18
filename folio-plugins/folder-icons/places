@@ -1,4 +1,6 @@
 #!/bin/sh
+# Folio expects literal tilde prefixes in its place identifiers.
+# shellcheck disable=SC2088
 # Assign theme-colored sidebar icons to Home folders in Folio.
 # Runs once at startup (and on F5); skips folders that do not exist on this machine.
 

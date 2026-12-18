@@ -2,18 +2,38 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PACKAGES=(hypr omarchy shell git terminals tools nvim webapps)
+usage() {
+  echo "Usage: $0 --profile desktop|thinkpad [--dry-run] [--backup] [--setup]"
+  echo "By default only link files. --setup also applies Omarchy and system settings."
+}
 
-if ! command -v stow >/dev/null 2>&1; then
-  echo "Installing GNU Stow..."
-  omarchy pkg add stow
-fi
-
-echo "Stowing packages: ${PACKAGES[*]}"
-echo "Tip: If a fresh Omarchy install already has default files at these paths,"
-echo "back them up first or run: stow --adopt <package> && git checkout -- ."
+profile=
+setup=0
+dry_run=0
+options=()
+while (( $# )); do
+  case $1 in
+    --profile) profile=${2:?Missing profile}; shift ;;
+    --dry-run) dry_run=1; options+=("$1") ;;
+    --backup) options+=("$1") ;;
+    --setup) setup=1 ;;
+    --help|-h) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+  shift
+done
 cd "$REPO_DIR"
-stow -v "${PACKAGES[@]}"
+python3 scripts/link.py --profile "$profile" "${options[@]}"
+if (( setup == 0 )); then exit 0; fi
+if (( dry_run )); then
+  echo "Setup would apply wallpaper, remove stock launchers and dictation, install Folio plugins,"
+  echo "refresh MIME and icon caches, enable timers, mask services and apply $profile settings."
+  exit 0
+fi
+if [[ $profile == thinkpad ]]; then
+  omarchy hyprland corners rounded
+  if pgrep -x hyprsunset >/dev/null; then omarchy restart hyprsunset; fi
+fi
 
 if command -v gtk-update-icon-cache >/dev/null 2>&1 && [[ -d "$HOME/.local/share/icons/hicolor" ]]; then
   echo "Refreshing icon cache..."
@@ -24,6 +44,19 @@ if command -v omarchy >/dev/null 2>&1 && [[ -f "$HOME/.config/omarchy/background
   echo "Applying blank black wallpaper..."
   omarchy theme bg set "$HOME/.config/omarchy/backgrounds/black.png" >/dev/null 2>&1 || true
 fi
+
+setup_backup=
+backup_item() {
+  if [[ -z "$setup_backup" ]]; then
+    local dir="$HOME/.local/state/dotfiles/backups"
+    mkdir -p "$dir"
+    setup_backup=$(mktemp -d "$dir/setup-$(date +%Y%m%d-%H%M%S)-XXXXXX")
+    echo "Setup backup: $setup_backup"
+  fi
+  local target="$setup_backup/${1#"$HOME"/}"
+  mkdir -p "$(dirname "$target")"
+  mv -- "$1" "$target"
+}
 
 # Remove stock Superwhisper dictation and its panel/links by default
 if command -v omarchy >/dev/null 2>&1 && omarchy pkg present superwhisper-bin; then
@@ -36,7 +69,10 @@ for unused_app in \
   "Basecamp.desktop" "Discord.desktop" "Game Vibes.desktop" \
   "Google Contacts.desktop" "Google Maps.desktop" "Google Messages.desktop" "Google Photos.desktop" \
   "Herdr.desktop" "HEY.desktop" "Netflix.desktop" "Spotify.desktop" "WhatsApp.desktop" "Zoom.desktop"; do
-  rm -f "$HOME/.local/share/applications/$unused_app"
+  launcher="$HOME/.local/share/applications/$unused_app"
+  if [[ -f "$launcher" || -L "$launcher" ]]; then
+    backup_item "$launcher"
+  fi
 done
 if command -v update-desktop-database >/dev/null 2>&1 && [[ -d "$HOME/.local/share/applications" ]]; then
   update-desktop-database "$HOME/.local/share/applications" &>/dev/null || true
@@ -55,7 +91,10 @@ if [[ -d "$REPO_DIR/folio-plugins" ]]; then
   for plugin_src in "$REPO_DIR/folio-plugins"/*; do
     [[ -d "$plugin_src" ]] || continue
     plugin_dst="$HOME/.local/share/folio/plugins/$(basename "$plugin_src")"
-    rm -rf "$plugin_dst"
+    if [[ -e "$plugin_dst" || -L "$plugin_dst" ]]; then
+      if [[ ! -L "$plugin_dst" ]] && diff -qr "$plugin_src" "$plugin_dst" >/dev/null; then continue; fi
+      backup_item "$plugin_dst"
+    fi
     cp -a "$plugin_src" "$plugin_dst"
     find "$plugin_dst" -type d -exec chmod 755 {} +
     find "$plugin_dst" -type f ! -perm -u+x -exec chmod 644 {} +
@@ -92,9 +131,13 @@ fi
 # for Hylki Flatpak and native GTK4 apps to avoid Vulkan stutter on AMD Vega,
 # and keep AMD HDMI/DisplayPort audio sinks from suspending on idle
 # (automatically skipped on Intel/NVIDIA laptops).
-if grep -qix '0x1002' /sys/class/drm/card*/device/vendor 2>/dev/null; then
+if [[ $profile == desktop ]] && grep -qix '0x1002' /sys/class/drm/card*/device/vendor 2>/dev/null; then
   echo "AMD GPU detected: configuring GTK4 OpenGL renderer and HDMI audio keep-alive..."
   mkdir -p "$HOME/.config/uwsm/env.d"
+  for config in "$HOME/.config/uwsm/env.d/90-amd-vega.conf" \
+                "$HOME/.config/wireplumber/wireplumber.conf.d/51-amd-hdmi-no-suspend.conf"; do
+    if [[ -f "$config" || -L "$config" ]]; then backup_item "$config"; fi
+  done
   printf 'export GSK_RENDERER=ngl\n' > "$HOME/.config/uwsm/env.d/90-amd-vega.conf"
   if command -v flatpak >/dev/null 2>&1 && flatpak info --user co.hyprlab.Hylki >/dev/null 2>&1; then
     flatpak override --user --env=GSK_RENDERER=ngl co.hyprlab.Hylki
@@ -122,11 +165,4 @@ EOF
   systemctl --user restart wireplumber >/dev/null 2>&1 || true
 fi
 
-echo ""
-echo "Optional next steps on a new machine:"
-echo "  1. Reload Hyprland & shell:     hyprctl reload && omarchy restart shell"
-echo "  2. Drop unwanted stock apps:    xargs -a packages/pkglist-drop.txt omarchy pkg drop"
-echo "  3. Reinstall personal packages: xargs -a packages/pkglist-official.txt omarchy pkg add"
-echo "  4. Reinstall AUR packages:      xargs -a packages/pkglist-aur.txt omarchy pkg aur add"
-echo "  5. Reinstall Omarchy plugins:   while read -r url; do omarchy plugin add \"\$url\"; done < packages/omarchy-plugins.txt"
-echo "  6. Reinstall Flatpak apps:      while read -r scope src ref; do [[ -n \"\$scope\" ]] && flatpak install -y \"--\$scope\" \"\$src\" \"\$ref\"; done < packages/flatpaks.txt"
+echo "Setup complete. Reload Hyprland and restart the Omarchy shell."

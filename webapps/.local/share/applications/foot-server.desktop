@@ -2,3 +2,4 @@
 Type=Application
 Name=Foot Server
 NoDisplay=true
+Exec=foot --server

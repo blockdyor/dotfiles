@@ -53,44 +53,14 @@ Linux's mainline `it87` driver does not expose this board's `IT8686E` Super I/O 
 
 ---
 
-## 3. Restore Dotfiles & Applications (`main` Branch)
+## 3. Restore the desktop
 
-```bash
-omarchy pkg add stow
-git clone https://github.com/blockdyor/dotfiles.git ~/dotfiles
-cd ~/dotfiles
-
-# Replace stock Omarchy defaults with your saved configs and run restore.sh
-stow --adopt hypr omarchy shell git terminals tools nvim webapps
-git checkout -- .
-./scripts/restore.sh
-```
-
-Drop unwanted stock bloat and reinstall personal packages, plugins, and Flatpaks:
-
-```bash
-cd ~/dotfiles
-
-xargs -a packages/pkglist-drop.txt omarchy pkg drop
-xargs -a packages/pkglist-official.txt omarchy pkg add
-xargs -a packages/pkglist-aur.txt omarchy pkg aur add
-
-while read -r url; do
-  [[ -n "$url" ]] && omarchy plugin add "$url"
-done < packages/omarchy-plugins.txt
-
-flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-while read -r scope src ref; do
-  [[ -n "$scope" ]] && flatpak install -y "--$scope" "$src" "$ref"
-done < packages/flatpaks.txt
-```
-
----
+Follow the [fresh install or existing checkout upgrade](../README.md) with `profile=desktop`. Install packages before running optional setup so Hylki receives the renderer override. The drive helper runs separately.
 
 ## 4. Desktop-Only Hardware Tuning & Fixes
 
 ### 1. Drives, I/O Schedulers & AMD HDMI Audio Keep-Alive
-Run the desktop-only helper script (safe no-op on other machines; checks exact drive UUIDs and PCI ID `1002:aaf8`):
+The helper updates udev and fstab and moves Downloads to the external drive. Review the script and back up Downloads first. The migration restores the two UUID files. For a fresh install, check `lsblk -f` and save each filesystem UUID on its own line in `~/.config/dotfiles/wd-blue-uuid` and `~/.config/dotfiles/icy-box-uuid`. Confirm that both match the intended drives before running the helper.
 
 ```bash
 cd ~/dotfiles
@@ -105,10 +75,10 @@ What this configures:
 - **Desktop-only Downloads redirection (`/mnt/icy-box/downloads`):** Sets `XDG_DOWNLOAD_DIR="/mnt/icy-box/downloads"`, symlinks `~/Downloads -> /mnt/icy-box/downloads`, and grants Hylki Flatpak `--filesystem=/mnt/icy-box/downloads` so Brave, Signal, Hylki, ZapFast, and all XDG/GTK/Qt apps save directly to the ICY BOX (never applied on laptops).
 - **AMD Vega DisplayPort/HDMI audio dropout fix:**
   - Installs `/etc/modprobe.d/90-amd-hdmi-audio.conf` (`options snd_hda_intel power_save=0 power_save_controller=N`) and `/etc/udev/rules.d/90-amd-hdmi-audio.rules` (`power/control="on"` for `1002:aaf8`).
-  - Paired with `~/.config/wireplumber/wireplumber.conf.d/51-amd-hdmi-no-suspend.conf` (`session.suspend-timeout-seconds = 0`, installed automatically by `restore.sh`), this stops audio from dropping out on the MSI monitor's headphone jack after idle silence.
+  - Paired with `~/.config/wireplumber/wireplumber.conf.d/51-amd-hdmi-no-suspend.conf` (`session.suspend-timeout-seconds = 0`, installed by `restore.sh --profile desktop --setup`), this stops audio from dropping out on the MSI monitor's headphone jack after idle silence.
 
 ### 2. AMD RX Vega GTK4 Renderer (`GSK_RENDERER=ngl`)
-Applied automatically by `./scripts/restore.sh` whenever an AMD GPU (`0x1002`) is detected:
+Applied by `./scripts/restore.sh --profile desktop --setup` whenever an AMD GPU (`0x1002`) is detected:
 - Sets `export GSK_RENDERER=ngl` in `~/.config/uwsm/env.d/90-amd-vega.conf` and applies it to the `co.hyprlab.Hylki` Flatpak.
 - Avoids GTK4 Vulkan renderer stutter on RX Vega and roughly halves Hylki's memory usage.
 

@@ -15,7 +15,7 @@ hl.unbind("SUPER + SHIFT + R")
 o.bind(
   "SUPER + SHIFT + A",
   "Antigravity",
-  "omarchy-launch-or-focus '^org\\.omarchy\\.agy$' -- env --chdir=/home/andrea/syncthing/ai/antigravity omarchy-agent --agent agy --app-id=org.omarchy.agy"
+  "omarchy-launch-or-focus '^org\\.omarchy\\.agy$' -- dotfiles-antigravity"
 )
 
 o.bind("SUPER + SHIFT + B", "Brave", {

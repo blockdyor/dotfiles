@@ -36,7 +36,8 @@
 	helper = !/usr/bin/gh auth git-credential
 [user]
 	name = blockdyor
-	email = blockdyor@tutamail.com
 	signingkey = DE1B2E67A76023A1
 [gpg]
 	format = openpgp
+[include]
+	path = ~/.config/git/identity.local

@@ -2,3 +2,4 @@
 Type=Application
 Name=Qt V4L2 test Utility
 NoDisplay=true
+Exec=qv4l2

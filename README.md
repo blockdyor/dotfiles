@@ -1,229 +1,112 @@
-# Omarchy Dotfiles
+# Omarchy dotfiles
 
-Personal [Omarchy](https://omarchy.org/) Linux configuration managed with [GNU Stow](https://www.gnu.org/software/stow/).
+Both computers use `main`. GNU Stow links individual files into the home directory. The profile selects the Hyprland input, display, autostart, idle and Omarchy shell settings.
 
-## How It Works
+| Profile | Display and input | Idle behaviour |
+| --- | --- | --- |
+| `desktop` | External monitor at scale 1, glassy bar and MV7+ controls | Desktop lock and screensaver timers are set to 999999 seconds |
+| `thinkpad` | eDP-1 at scale 1.25, natural scrolling and accelerated trackpad | Screensaver after 5 minutes, lock after 10, suspend after 30 |
 
-Every folder like `hypr/`, `omarchy/`, or `shell/` mirrors the layout of your home directory (`~`). GNU Stow creates symlinks from `~` and `~/.config/` pointing into `~/dotfiles/`, so:
+See the [desktop guide](docs/desktop-z370p-d3-i3-8300-rx-vega.md) and [ThinkPad guide](docs/thinkpad-t14-setup.md) for machine setup.
 
-- Editing `~/.config/hypr/bindings.lua` actually edits `~/dotfiles/hypr/.config/hypr/bindings.lua`.
-- Git automatically sees your changes and tracks their full history.
-- `.stowrc` sets `--target=~` and `--no-folding`, so Stow always symlinks **individual files** and never turns whole directories like `~/.config/omarchy/` or `~/.local/share/applications/` into symlinks (keeping Omarchy's generated theme files, caches, and plugin repos out of Git).
+## Fresh install
 
----
-
-## What's Included
-
-| Package / Folder | Contents |
-|------------------|----------|
-| `hypr` | Hyprland config (`~/.config/hypr/`) — keybindings, input, look & feel, monitors, autostart, idle, hyprsunset |
-| `omarchy` | Omarchy shell (`shell.json`), branding, defaults, menu extensions, hooks, templates |
-| `shell` | `~/.bashrc`, `~/.bash_profile`, `~/.zshrc`, `~/.zprofile`, `~/.XCompose`, `~/.config/starship.toml` |
-| `git` | `~/.config/git/config` |
-| `terminals` | `alacritty`, `foot`, `ghostty`, `kitty`, `tmux` |
-| `tools` | `btop` (`btop.conf`), `lazygit`, and systemd user units (`dotfiles-maintenance.timer`, `artcraft-mimes.path`, `duplicati.service` resource limits) |
-| `nvim` | Neovim config (Omarchy's dynamic `lua/plugins/theme.lua` symlink is intentionally left unmanaged) |
-| `webapps` | `~/.config/mimeapps.list`, custom web app `.desktop` launchers in `~/.local/share/applications/`, and custom web app icons in `~/.local/share/icons/hicolor/256x256/apps/` |
-| `folio-plugins/` | Custom [Folio](https://omarchy.org/) file manager plugins (`folder-icons` for theme-colored Home sidebar icons, `network` for mDNS LAN SMB / CasaOS discovery — copied as real files by `scripts/restore.sh`) |
-| `packages/` | Portable personal official packages (`pkglist-official.txt`, hardware/stock Omarchy packages excluded), stock apps to drop (`pkglist-drop.txt`), AUR packages, Omarchy plugin Git URLs, and Flatpak apps |
-| `scripts/` | Helper scripts (`export-lists.sh`, `restore.sh`, `setup-artcraft-mimes.sh`, `maintenance.sh`, and desktop-only `setup-desktop-drives.sh`) |
-| `docs/` | Machine-specific guides ([Desktop: Z370P D3 · i3-8300 · RX Vega](docs/desktop-z370p-d3-i3-8300-rx-vega.md), [ThinkPad T14](docs/thinkpad-t14-setup.md)) |
-
----
-
-## Day-to-Day Backup
-
-Whenever you change settings or install new packages, web apps, or Omarchy plugins:
+Clone into `~/dotfiles`. The user services reference this path. Choose one profile and preview the links.
 
 ```bash
-cd ~/dotfiles
-
-# 1. Refresh your installed Arch/AUR package lists and Omarchy plugin URLs
-./scripts/export-lists.sh
-
-# 2. Review what changed (double-check no secrets slipped in!)
-git status
-git diff
-
-# 3. Commit and push to GitHub
-git add -A
-git commit -m "Update dotfiles"
-git push
-```
-
-### If an Omarchy tool or GUI overwrites a symlink
-Some tools update a file by replacing it with a fresh copy (turning the symlink back into a regular file — for example, `~/.config/omarchy/shell.json` after changing bar settings). If your edits don't show up in `git status`, re-adopt the file into `~/dotfiles`:
-
-```bash
-cd ~/dotfiles
-stow --adopt omarchy
-git diff
-git add -A && git commit -m "Update shell.json" && git push
-```
-
-### Adding a new config file or web app
-1. Move the file(s) into the matching package under `~/dotfiles/`, keeping paths relative to `~`:
-   ```bash
-   # Example: tracking a new web app launcher and its custom icon
-   mv ~/.local/share/applications/MyApp.desktop ~/dotfiles/webapps/.local/share/applications/
-   mv ~/.local/share/icons/hicolor/256x256/apps/myapp.png ~/dotfiles/webapps/.local/share/icons/hicolor/256x256/apps/
-   ```
-   *(Skip the second `mv` if the web app uses a built-in Omarchy icon instead of a custom `.png`.)*
-2. Re-stow that package to recreate the symlinks and refresh the icon cache:
-   ```bash
-   cd ~/dotfiles
-   stow webapps
-   gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor
-   ```
-3. Commit and push:
-   ```bash
-   git add -A && git commit -m "Add MyApp web app" && git push
-   ```
-
----
-
-## Syncing Across Multiple Computers
-
-To pull the latest changes onto another computer that already uses this repo:
-
-```bash
-cd ~/dotfiles
-git pull
-
-# Restow all packages (picks up any newly added files and web app icons)
-stow -R hypr omarchy shell git terminals tools nvim webapps
-gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor
-
-# Reload Hyprland and the Omarchy shell
-hyprctl reload
-omarchy restart shell
-```
-
----
-
-## Restoring on a Fresh Omarchy Machine
-
-### 1. Install GNU Stow and clone this repo
-```bash
-omarchy pkg add stow
+omarchy pkg add stow python
 git clone https://github.com/blockdyor/dotfiles.git ~/dotfiles
 cd ~/dotfiles
+profile=desktop  # or thinkpad
+./scripts/restore.sh --profile "$profile" --dry-run
+./scripts/restore.sh --profile "$profile" --backup
 ```
 
-### 2. Stow your config packages
-Run the helper script (or `stow` directly):
+By default the script only links files. It stops before replacing conflicting paths unless you pass `--backup`. Backups keep their home-relative paths in a timestamped directory under `~/.local/state/dotfiles/backups/`. A failed Stow operation restores the displaced files. To recover a file manually, unlink its new symlink first and move the saved entry back to its original location. Relative symlinks in a backup resolve correctly once returned there.
+
+Configure the Git email for signed commits on a fresh machine. Use an address verified by GitHub and available on your key.
+
 ```bash
-./scripts/restore.sh
+git config --file ~/.config/git/identity.local user.email 'YOUR_VERIFIED_EMAIL'
+gh auth login
 ```
 
-> **Handling conflicts on a fresh install:** A brand-new Omarchy install already comes with default files at `~/.config/hypr/`, `~/.config/omarchy/shell.json`, `~/.bashrc`, etc. If `stow` refuses to overwrite existing files, you can replace them with your GitHub versions in two commands:
-> ```bash
-> cd ~/dotfiles
-> stow --adopt hypr omarchy shell git terminals tools nvim webapps
-> git checkout -- .
-> gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor
-> ```
-> *(`--adopt` moves the stock defaults into `~/dotfiles` and creates the symlinks; `git checkout -- .` immediately restores your saved versions from Git; `gtk-update-icon-cache` refreshes restored web app icons.)*
+## Upgrade from the old layout
 
-> **Different monitors?** If the new computer has different displays, edit `~/.config/hypr/monitors.lua` after restoring so it matches that machine's hardware.
-
-### 3. Apply Hyprland and shell settings
-```bash
-hyprctl reload
-omarchy restart shell
-```
-
-### 4. Reinstall packages and Omarchy shell plugins (optional)
-`pkglist-official.txt` excludes stock Omarchy packages, GPU/CPU hardware drivers, and OS base packages so it is safe to run across different hardware (e.g., AMD desktop and Intel laptop):
+Start with a clean working tree. Save any local edits first, including untracked launchers. The old `laptop` branch remains available for reference. On the ThinkPad set `profile=thinkpad` before the switch.
 
 ```bash
 cd ~/dotfiles
-
-# Drop unwanted stock Omarchy apps (LibreOffice, Pinta/.NET, etc.)
-xargs -a packages/pkglist-drop.txt omarchy pkg drop
-
-# Personal official Arch & Omarchy repo packages
-xargs -a packages/pkglist-official.txt omarchy pkg add
-
-# AUR packages
-xargs -a packages/pkglist-aur.txt omarchy pkg aur add
-
-# Omarchy shell plugins
-while read -r url; do
-  [[ -n "$url" ]] && omarchy plugin add "$url"
-done < packages/omarchy-plugins.txt
-
-# Flatpak apps (e.g. Hylki)
-flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-while read -r scope src ref; do
-  [[ -n "$scope" ]] && flatpak install -y "--$scope" "$src" "$ref"
-done < packages/flatpaks.txt
+git status --short
+profile=desktop  # or thinkpad
+previous=$(git rev-parse HEAD)
+git fetch origin
+git switch main
+git merge --ff-only origin/main
+python3 scripts/migrate-local.py "$profile" "$previous"
+./scripts/restore.sh --profile "$profile" --dry-run
+./scripts/restore.sh --profile "$profile" --backup
+hyprctl reload && hyprctl configerrors
 ```
 
-*(To copy AI coding-agent logins from an old Omarchy machine to a new one without putting tokens in Git, use `omarchy agent account copy <ssh-host>`.)*
+The one-time migration reads a trusted pre-profile revision. It recovers your Git email, LAN launchers, CasaOS service name, desktop filesystem UUIDs and personalized clock into the ignored `local/` directory. It keeps existing private files. Back up this directory separately. The migration does not rewrite Git history.
 
-### 5. Laptop-Specific Adjustments (Multi-Machine Workflow)
-For the full ThinkPad T14 BIOS, installation, firmware, battery threshold, and post-install checklist, see **[docs/thinkpad-t14-setup.md](docs/thinkpad-t14-setup.md)**.
+## Optional packages and system settings
 
-CPU power profiles (`~/.local/state/omarchy/powerprofiles/`) and lid-close behavior are machine-local and are **not** overwritten by this repo. When restoring onto a laptop (e.g., ThinkPad T14):
+Read the lists in `packages/` before installing. The installer adds official packages, AUR packages, shell plugins and Flatpaks. It adds hypridle on the ThinkPad. Install DeckCraft through ArtCraft. Check other foreign packages for AUR availability before restoring.
 
-1. **Keep laptop tweaks on a separate branch** (so `main` stays shared without overwriting desktop settings):
-   ```bash
-   cd ~/dotfiles
-   git checkout -b laptop
-   ```
-   Later, pull shared changes from `main` with `git fetch origin && git rebase origin/main`.
-2. **Enable laptop idle/lock timeouts and battery widget** in `~/.config/omarchy/shell.json`:
-   - Lower `idle.screensaver` (e.g. `300`) and `idle.lock` (e.g. `600`) instead of the desktop's `999999`.
-   - Add `{"id": "omarchy.battery"}` to `bar.layout.right` (and remove desktop-only widgets like `omarchy.mv7plus`).
-3. **Adjust display scaling and input:**
-   - Update `~/.config/hypr/monitors.lua` (e.g., `scale = 1.2` or `1.25` for a 14" 1920×1200 display, or remove the override to let Omarchy's Monitor panel manage it per machine).
-   - Enable touchpad gestures/scroll settings in `~/.config/hypr/input.lua` and configure your keyboard layout with `omarchy setup keyboard`.
-4. **Configure laptop power profiles:**
-   ```bash
-   omarchy powerprofiles set battery power-saver
-   omarchy powerprofiles set ac balanced
-   ```
+```bash
+./scripts/install-packages.sh "$profile"
+./scripts/restore.sh --profile "$profile" --setup --dry-run
+./scripts/restore.sh --profile "$profile" --setup
+```
 
----
+Run setup after installing Hylki so the AMD renderer override can apply. Setup also applies the wallpaper, removes Superwhisper and selected stock launchers, refreshes MIME entries, copies Folio plugins, enables maintenance timers and masks the fcitx5 and browser prewarm user services. It sets rounded corners on the ThinkPad. On the AMD desktop it configures GTK and HDMI audio. These system and app changes are separate from the Stow backup. The drive helper is a separate manual step in the desktop guide.
 
-## System Maintenance
+To remove additional stock packages, review `packages/pkglist-drop.txt` first. The removal runs without confirmation.
 
-Automatic maintenance enabled by `./scripts/restore.sh`:
-- **System timers:** `paccache.timer` (weekly, prunes `/var/cache/pacman/pkg`), `fstrim.timer` (weekly SSD TRIM), and `btrfs-scrub@-.timer` (monthly Btrfs integrity scrub on `/`, enabled automatically when `/` is Btrfs).
-- **User timer (weekly):** `dotfiles-maintenance.timer` runs `scripts/maintenance.sh --user-only` at low priority to clean AUR/dev caches (`yay`, `mise`, `uv`, `npm`, `electron`, `node-gyp`, `pnpm`) and refresh ArtCraft MIME entries.
-- **Path watcher (immediate):** `artcraft-mimes.path` watches `~/.local/share/applications/ai.storyteller.*.desktop` and automatically re-runs `scripts/setup-artcraft-mimes.sh` whenever ArtCraft Launcher updates an AppImage.
-- **Background service limits:** `duplicati.service` runs at low priority (`Nice=15`, `IOSchedulingClass=idle`, `CPUQuota=50%`, `MemoryHigh=1G`), and `omarchy-fcitx5.service` + `omarchy-browser-prewarm.service` are masked by `scripts/restore.sh`.
-- **Desktop-only GPU & drive tuning (skipped on Intel laptops):** `scripts/restore.sh` applies `GSK_RENDERER=ngl` to Hylki Flatpak only when an AMD GPU (`0x1002`) is detected, and `./scripts/setup-desktop-drives.sh` restores `/etc/udev/rules.d/90-hdd-tuning.rules` (`bfq`, ICY BOX readahead & suspend/wake spin-down) and `/mnt/wd-blue` + `/mnt/icy-box` `/etc/fstab` entries on this desktop.
+```bash
+xargs -r -a packages/pkglist-drop.txt omarchy pkg drop
+```
 
-Run the full cleanup script manually anytime (including `sudo` pacman cache pruning and orphan removal):
+## Layout and local settings
+
+| Directory | Contents |
+| --- | --- |
+| `profiles/{desktop,thinkpad}` | Machine-specific Hyprland files and shell layout |
+| `hypr`, `omarchy` | Shared bindings, appearance, hooks, menu, branding and templates |
+| `shell`, `git`, `terminals` | Bash, Zsh, Starship, Git, terminal emulators and tmux |
+| `tools`, `nvim`, `webapps` | User services, app settings, Neovim, MIME associations, launchers and icons |
+| `folio-plugins` | Folder icons and SMB discovery, copied as real files for Folio |
+| `local/common`, `local/<profile>` | Ignored Stow packages using paths relative to home |
+
+Private files should have unique paths. One override is supported. A private `local/<profile>/.config/omarchy/shell.json` replaces that profile's entire public layout, so review future bar changes manually. Keep private keys, tokens and credentials outside this repository. The public Git config contains a signing key ID. Git also records the author email in commit metadata.
+
+## Everyday use
+
+Edit a linked file in place, then review the diff. If a GUI replaces a link, compare the regular file with its repository copy before restoring the link with `--backup`. Copy the changes you want into the correct package first. New web launchers and icons go under `webapps/.local/share/` or the private equivalent. Quote URLs in desktop Exec lines.
 
 ```bash
 cd ~/dotfiles
-./scripts/maintenance.sh
+./scripts/export-lists.sh
+git status --short
+git diff
+# Stage the intended paths, then check the staged changes.
+git diff --cached
 ```
 
----
+Export requires pacman and Flatpak. It stages all four lists before replacing files and refuses to empty an existing list. Review plugin URLs and foreign packages before committing.
 
-## Unstowing (Removing Symlinks)
-
-To remove the symlinks created by any package without deleting the files inside `~/dotfiles`:
+On the other machine, with a clean working tree, run the following using its profile.
 
 ```bash
-cd ~/dotfiles
-stow -D <package>   # e.g. stow -D terminals
+git pull --ff-only
+./scripts/restore.sh --profile "$profile"
+hyprctl reload && hyprctl configerrors
 ```
 
----
+The weekly user timer prunes unused uv and Flatpak data, verifies npm's cache and refreshes ArtCraft MIME entries. The path watcher also refreshes entries after upgrades. Manual `./scripts/maintenance.sh` keeps three cached package versions and asks before reviewing orphan removal.
 
-## Security & Privacy
+## Checks
 
-Because this repository is **public**, never commit sensitive data:
-- No SSH private keys (`~/.ssh/`) or GPG private keys (`~/.gnupg/`)
-- No API keys, OAuth tokens, passwords, or browser profiles
-- Always check `git diff` before pushing
-
-To make the repository private at any time:
-```bash
-gh repo edit blockdyor/dotfiles --visibility private
-```
+Run `python3 tests/check.py` with Stow, ShellCheck, Lua, desktop-file-utils and Git installed. The checks use a temporary home for link and export tests, scan tracked files for common credential patterns and validate scripts, JSON and desktop entries. GitHub Actions runs them on pushes and pull requests.

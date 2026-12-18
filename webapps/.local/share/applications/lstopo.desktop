@@ -2,3 +2,4 @@
 Type=Application
 Name=Hardware Locality lstopo
 NoDisplay=true
+Exec=lstopo

@@ -1,12 +1,14 @@
 #!/bin/sh
 # Discovers LAN SMB servers via mDNS (avahi-browse) for Folio's sidebar.
-# Maps RADXA-CM3-RPI-CM4-IO directly to its CasaOS share; any other SMB
-# server on the LAN is listed at its root smb://<ip>/ share list.
+# Optional mDNS service name for the CasaOS shortcut.
+service_file="$HOME/.config/dotfiles/casaos-service"
+service=""
+if [ -r "$service_file" ]; then service=$(cat "$service_file"); fi
 
 avahi-browse -rtkp _smb._tcp 2>/dev/null \
   | awk -F';' '$1 == "=" && $3 == "IPv4" && $8 != "" { print $4 "\t" $7 "\t" $8 }' \
   | awk -F'\t' '!seen[$3]++' \
-  | jq -Rsc '
+  | jq -Rsc --arg service "$service" '
       split("\n")
       | map(select(length > 0) | split("\t"))
       | {
@@ -14,7 +16,7 @@ avahi-browse -rtkp _smb._tcp 2>/dev/null \
             .[0] as $svc
             | .[1] as $host
             | .[2] as $ip
-            | (if ($svc | ascii_downcase) == "radxa-cm3-rpi-cm4-io" then
+            | (if $service != "" and ($svc | ascii_downcase) == ($service | ascii_downcase) then
                  { name: "CasaOS", uri: ("smb://" + $ip + "/casaos/") }
                else
                  { name: $svc, uri: ("smb://" + $ip + "/") }
