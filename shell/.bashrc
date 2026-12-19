@@ -9,3 +9,11 @@
 # All the default Omarchy aliases and functions
 # (don't mess with these directly, just overwrite them here!)
 source "$OMARCHY_PATH/default/bash/rc"
+
+# Use the synced workspace for plain launches, leaving CLI arguments untouched.
+codex() {
+  if (( $# == 0 )); then
+    set -- -C "$HOME/syncthing/ai/codex"
+  fi
+  command codex "$@"
+}

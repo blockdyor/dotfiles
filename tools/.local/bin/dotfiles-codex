@@ -1,0 +1,4 @@
+#!/bin/sh
+workspace="$HOME/syncthing/ai/codex"
+if [ -d "$workspace" ]; then cd "$workspace" || exit 1; fi
+exec omarchy-agent --agent codex --app-id=org.omarchy.codex
