@@ -56,8 +56,9 @@
           "id": "omarchy.keyboard-layout"
         },
         {
-          "checkSchedule": "Every 12 hours",
-          "id": "io.github.saiiiiiph.update-center"
+          "icon": "Classic",
+          "id": "io.github.blockdyor.upd8",
+          "mode": "Every 12 hours"
         },
         {
           "id": "omarchy.agents"
