@@ -25,6 +25,7 @@ signal-desktop
 stow
 syncthing
 syncthingtray
+tailscale
 ttf-ia-writer
 vlc
 vlc-plugin-aom

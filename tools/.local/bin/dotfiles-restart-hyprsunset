@@ -1,0 +1,18 @@
+#!/bin/sh
+# Restart hyprsunset after the previous instance exits so CTM control does not race.
+if systemctl --user is-active -q hyprsunset.service 2>/dev/null; then
+  exec systemctl --user restart hyprsunset.service
+fi
+
+pkill -x hyprsunset 2>/dev/null || true
+i=0
+while pgrep -x hyprsunset >/dev/null 2>&1 && [ "$i" -lt 30 ]; do
+  sleep 0.1
+  i=$((i + 1))
+done
+
+if pgrep -x hyprsunset >/dev/null 2>&1; then
+  exit 1
+fi
+
+setsid uwsm-app -- hyprsunset </dev/null >/dev/null 2>&1 &

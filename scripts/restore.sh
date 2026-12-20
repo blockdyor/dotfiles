@@ -32,7 +32,7 @@ if (( dry_run )); then
 fi
 if [[ $profile == thinkpad ]]; then
   omarchy hyprland corners rounded
-  if pgrep -x hyprsunset >/dev/null; then omarchy restart hyprsunset; fi
+  if pgrep -x hyprsunset >/dev/null; then "$REPO_DIR/tools/.local/bin/dotfiles-restart-hyprsunset"; fi
 fi
 
 if command -v gtk-update-icon-cache >/dev/null 2>&1 && [[ -d "$HOME/.local/share/icons/hicolor" ]]; then
