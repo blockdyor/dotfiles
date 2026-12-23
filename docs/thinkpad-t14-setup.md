@@ -26,7 +26,7 @@ Power on the ThinkPad and press **`F1`** at the Lenovo logo to enter BIOS:
    Required to boot the Omarchy installer ISO. *(Optional to re-enable after installation — see [Section 6](#6-optional-laptop-security).)*
 2. **Config → Power**
    - Intel Lunar Lake (`258V`) is S0ix (`s2idle`) only — there is no S3 (`deep`) or `Sleep State` option in BIOS.
-   - Verify **CPU Power Management** is `Enable`, **Charge in Battery Mode** (Always On USB) is `Disable`, and **Wake on LAN** is `Disable` or `ACOnly`.
+   - Verify **CPU Power Management** is `Enable`, **Charge in Battery Mode** (Always On USB) is `Disable`, and **Wake on LAN** / **Wake on LAN from Dock** are `Disable` (or `ACOnly`) if you don't use wired Wake-on-LAN.
 3. **Config → Storage**
    Keep **NVMe / AHCI** (ensure any Intel VMD / RAID mode is disabled so Linux detects the NVMe directly).
 4. **Config → Keyboard/Mouse** *(optional preference)*
@@ -54,7 +54,7 @@ Follow the [README](../README.md) with `profile=thinkpad` on `main`. Install pac
 
 ## 5. Check the ThinkPad profile
 
-The profile sets the internal display to 1.25 scale, enables natural scrolling, adjusts trackpad speed and uses a transparent bar. Omarchy handles the 5-minute screensaver and 10-minute lock. Hypridle adds `suspend-then-hibernate` (falling back to `suspend`) after 30 minutes. Test the lid on battery and external power. A connected USB-C hub can change how logind detects power.
+The profile sets the internal display to 1.25 scale, enables natural scrolling, adjusts trackpad speed and uses a transparent bar. Omarchy handles the 5-minute screensaver and 10-minute lock. Hypridle adds suspend after 30 minutes. Test the lid on battery and external power. A connected USB-C hub can change how logind detects power.
 
 ```bash
 omarchy powerprofiles set battery power-saver
@@ -84,31 +84,16 @@ sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=po
 - **USB-C charging LED stays orange at 80%:** Normal ThinkPad EC behavior—the LED only turns white above ~90%, even after charging has stopped (`BAT0/status` = `Not charging`).
 - **Traveling:** Temporarily raise to 100% with `echo 100 | sudo tee /sys/class/power_supply/BAT0/charge_control_end_threshold`.
 
-### Hibernation (`suspend-then-hibernate`) & Sleep Wakeup Tuning
-Lunar Lake (`s2idle`) draws ~0.25–0.45%/hr in deepest `S0i2.2` sleep. To drop overnight and multi-day drain to ~0%, enable encrypted Btrfs hibernation (Omarchy handles the `/swap/swapfile`, `resume` initramfs hook, `rtc_cmos.use_acpi_alarm=1`, and UKI rebuild) and transition from `s2idle` to hibernate after 2 hours:
+### Sleep Wakeup Tuning (Optional)
+Lunar Lake reaches its deepest `S0i2.2` sleep state out of the box (~0.25–0.45%/hr in `s2idle`). To prevent the unused wired Ethernet controller (`GLAN`) from staying armed to wake the laptop during sleep:
 ```bash
-# 1. Create encrypted Btrfs /swap/swapfile, resume hook, and ACPI RTC alarm
-omarchy hibernation setup
-
-# 2. Hibernate automatically after 2 hours in s2idle
-sudo mkdir -p /etc/systemd/sleep.conf.d /etc/systemd/logind.conf.d
-sudo tee /etc/systemd/sleep.conf.d/10-suspend-then-hibernate.conf <<'EOF'
-[Sleep]
-HibernateDelaySec=2h
-EOF
-sudo tee /etc/systemd/logind.conf.d/40-suspend-then-hibernate.conf <<'EOF'
-[Login]
-HandleLidSwitch=suspend-then-hibernate
-EOF
-
-# 3. Disable unused Ethernet (GLAN) ACPI wakeup (keep AWAC enabled for RTC wake)
 sudo tee /etc/udev/rules.d/90-thinkpad-disable-wakeups.rules <<'EOF'
 # Prevent unused Intel Ethernet (GLAN) from waking ThinkPad T14 during s2idle
 ACTION=="add|change", SUBSYSTEM=="pci", KERNEL=="0000:00:1f.6", ATTR{power/wakeup}="disabled"
 EOF
 sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=pci --sysname-match=0000:00:1f.6
 ```
-Reboot once after running `omarchy hibernation setup` so the new initramfs and kernel parameters activate. Waking within the first 2 hours is instant (`s2idle`); waking after hibernation prompts for the LUKS passphrase and restores your full session.
+*(For overnight or multi-day gaps with 0% drain, shut down instead of hibernating — cold boot on NVMe is fast and avoids double LUKS + lock-screen prompts.)*
 
 ### YubiKey GPG Signing & GitHub CLI (Never Store Private Keys in Git)
 - Enable smartcard support: `sudo systemctl enable --now pcscd.socket`
