@@ -1,4 +1,4 @@
-artcraft-launcher
+artcraft-launcher-bin
 duplicati-bin
 liana-bin
 sparrow-wallet

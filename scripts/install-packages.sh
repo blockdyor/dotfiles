@@ -7,7 +7,7 @@ case "${1:-}" in
   *) echo "Usage: $0 desktop|thinkpad" >&2; exit 2 ;;
 esac
 xargs -r -a packages/pkglist-official.txt omarchy pkg add
-if [[ $profile == thinkpad ]]; then omarchy pkg add hypridle; fi
+if [[ $profile == thinkpad ]]; then omarchy pkg add hypridle tailscale; fi
 xargs -r -a packages/pkglist-aur.txt omarchy pkg aur add
 while read -r url; do
   if [[ -n "$url" ]]; then omarchy plugin add "$url"; fi

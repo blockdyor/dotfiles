@@ -6,7 +6,7 @@ Both computers use `main`. GNU Stow links individual files into the home directo
 
 | Profile | Display and input | Idle behaviour |
 | --- | --- | --- |
-| `desktop` | External monitor at scale 1, glassy bar and MV7+ controls | Desktop lock and screensaver timers are set to 999999 seconds |
+| `desktop` | External monitor at scale 1, opaque bar and MV7+ controls | Desktop lock and screensaver timers are set to 999999 seconds |
 | `thinkpad` | eDP-1 at scale 1.25, natural scrolling and accelerated trackpad | Screensaver after 5 minutes, lock after 10, suspend after 30 |
 
 See the [desktop guide](docs/desktop-z370p-d3-i3-8300-rx-vega.md) and [ThinkPad guide](docs/thinkpad-t14-setup.md) for machine setup.
@@ -55,7 +55,7 @@ The one-time migration reads a trusted pre-profile revision. It recovers your Gi
 
 ## Optional packages and system settings
 
-Read the lists in `packages/` before installing. The installer adds official packages, AUR packages, shell plugins and Flatpaks. It adds hypridle on the ThinkPad. Install DeckCraft through ArtCraft. Check other foreign packages for AUR availability before restoring.
+Read the lists in `packages/` before installing. The installer adds official packages, AUR packages, shell plugins and Flatpaks. It adds hypridle and tailscale on the ThinkPad. Install DeckCraft through ArtCraft. Check other foreign packages for AUR availability before restoring.
 
 ```bash
 ./scripts/install-packages.sh "$profile"

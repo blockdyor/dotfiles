@@ -42,6 +42,7 @@ pipewire-jack
 pipewire-pulse
 sddm
 sudo
+tailscale
 udiskie
 xorg-xsetroot
 zram-generator

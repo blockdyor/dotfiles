@@ -96,7 +96,7 @@ def check(home):
     fake("flatpak", 'printf "app.test\\tflathub\\tuser\\n"')
     run("scripts/export-lists.sh", success=False)
     assert snapshot() == before
-    fake("pacman", 'printf "example\\nhypridle\\n"')
+    fake("pacman", 'printf "example\\nhypridle\\ntailscale\\n"')
     fake("flatpak", "exit 2")
     run("scripts/export-lists.sh", success=False)
     assert snapshot() == before

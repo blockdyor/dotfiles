@@ -3,6 +3,7 @@ brave-bin
 clang
 filezilla
 flatpak
+fwupd
 ghostty
 github-cli
 gst-libav
@@ -25,7 +26,6 @@ signal-desktop
 stow
 syncthing
 syncthingtray
-tailscale
 ttf-ia-writer
 vlc
 vlc-plugin-aom
