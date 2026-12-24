@@ -12,7 +12,7 @@ source "$OMARCHY_PATH/default/bash/rc"
 
 # Use the synced workspace for plain launches, leaving CLI arguments untouched.
 codex() {
-  if (( $# == 0 )); then
+  if (( $# == 0 )) && [[ -d "$HOME/syncthing/ai/codex" ]]; then
     set -- -C "$HOME/syncthing/ai/codex"
   fi
   command codex "$@"

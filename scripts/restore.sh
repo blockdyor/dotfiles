@@ -25,9 +25,23 @@ done
 cd "$REPO_DIR"
 python3 scripts/link.py --profile "$profile" "${options[@]}"
 if (( setup == 0 )); then exit 0; fi
+unused_apps=(
+  "Basecamp.desktop" "Discord.desktop" "Game Vibes.desktop"
+  "Google Contacts.desktop" "Google Maps.desktop" "Google Messages.desktop" "Google Photos.desktop"
+  "Herdr.desktop" "HEY.desktop" "Netflix.desktop" "Spotify.desktop" "WhatsApp.desktop" "Zoom.desktop"
+)
 if (( dry_run )); then
-  echo "Setup would apply wallpaper, remove stock launchers and dictation, install Folio plugins,"
-  echo "refresh MIME and icon caches, enable timers, mask services and apply $profile settings."
+  echo "Setup: black wallpaper, remove Superwhisper and back up matching launchers:"
+  printf '  %s\n' "${unused_apps[@]}"
+  echo "Copy Folio plugins to ~/.local/share/folio/plugins and refresh MIME and icon caches."
+  echo "Enable available paccache.timer, fstrim.timer and Btrfs root scrub timer."
+  echo "Enable dotfiles-maintenance.timer and artcraft-mimes.path."
+  echo "Mask omarchy-fcitx5.service and omarchy-browser-prewarm.service."
+  if [[ $profile == thinkpad ]]; then
+    echo "Use rounded corners and restart hyprsunset if running."
+  else
+    echo "On AMD: set GTK and Hylki renderer, configure HDMI audio and restart WirePlumber."
+  fi
   exit 0
 fi
 if [[ $profile == thinkpad ]]; then
@@ -37,12 +51,12 @@ fi
 
 if command -v gtk-update-icon-cache >/dev/null 2>&1 && [[ -d "$HOME/.local/share/icons/hicolor" ]]; then
   echo "Refreshing icon cache..."
-  gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" &>/dev/null || true
+  gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor"
 fi
 
 if command -v omarchy >/dev/null 2>&1 && [[ -f "$HOME/.config/omarchy/backgrounds/black.png" ]]; then
   echo "Applying blank black wallpaper..."
-  omarchy theme bg set "$HOME/.config/omarchy/backgrounds/black.png" >/dev/null 2>&1 || true
+  omarchy theme bg set "$HOME/.config/omarchy/backgrounds/black.png"
 fi
 
 setup_backup=
@@ -61,21 +75,18 @@ backup_item() {
 # Remove stock Superwhisper dictation and its panel/links by default
 if command -v omarchy >/dev/null 2>&1 && omarchy pkg present superwhisper-bin; then
   echo "Removing Superwhisper dictation..."
-  omarchy remove dictation superwhisper || true
+  omarchy remove dictation superwhisper
 fi
 
 # Remove unused stock Omarchy web apps / launchers that come on fresh installs
-for unused_app in \
-  "Basecamp.desktop" "Discord.desktop" "Game Vibes.desktop" \
-  "Google Contacts.desktop" "Google Maps.desktop" "Google Messages.desktop" "Google Photos.desktop" \
-  "Herdr.desktop" "HEY.desktop" "Netflix.desktop" "Spotify.desktop" "WhatsApp.desktop" "Zoom.desktop"; do
+for unused_app in "${unused_apps[@]}"; do
   launcher="$HOME/.local/share/applications/$unused_app"
   if [[ -f "$launcher" || -L "$launcher" ]]; then
     backup_item "$launcher"
   fi
 done
 if command -v update-desktop-database >/dev/null 2>&1 && [[ -d "$HOME/.local/share/applications" ]]; then
-  update-desktop-database "$HOME/.local/share/applications" &>/dev/null || true
+  update-desktop-database "$HOME/.local/share/applications"
 fi
 
 if [[ -x "$REPO_DIR/scripts/setup-artcraft-mimes.sh" ]]; then
@@ -123,7 +134,7 @@ if command -v systemctl >/dev/null 2>&1; then
     echo "Enabling user maintenance timer and ArtCraft MIME watcher..."
     systemctl --user daemon-reload
     systemctl --user enable --now dotfiles-maintenance.timer artcraft-mimes.path
-    systemctl --user mask omarchy-fcitx5.service omarchy-browser-prewarm.service >/dev/null 2>&1 || true
+    systemctl --user mask omarchy-fcitx5.service omarchy-browser-prewarm.service
   fi
 fi
 
@@ -133,36 +144,17 @@ fi
 # (automatically skipped on Intel/NVIDIA laptops).
 if [[ $profile == desktop ]] && grep -qix '0x1002' /sys/class/drm/card*/device/vendor 2>/dev/null; then
   echo "AMD GPU detected: configuring GTK4 OpenGL renderer and HDMI audio keep-alive..."
-  mkdir -p "$HOME/.config/uwsm/env.d"
   for config in "$HOME/.config/uwsm/env.d/90-amd-vega.conf" \
                 "$HOME/.config/wireplumber/wireplumber.conf.d/51-amd-hdmi-no-suspend.conf"; do
+    template="$REPO_DIR/scripts/amd/${config##*/}"
+    if [[ -f "$config" && ! -L "$config" ]] && cmp -s "$template" "$config"; then continue; fi
     if [[ -f "$config" || -L "$config" ]]; then backup_item "$config"; fi
+    install -Dm644 -T "$template" "$config"
   done
-  printf 'export GSK_RENDERER=ngl\n' > "$HOME/.config/uwsm/env.d/90-amd-vega.conf"
   if command -v flatpak >/dev/null 2>&1 && flatpak info --user co.hyprlab.Hylki >/dev/null 2>&1; then
     flatpak override --user --env=GSK_RENDERER=ngl co.hyprlab.Hylki
   fi
-  mkdir -p "$HOME/.config/wireplumber/wireplumber.conf.d"
-  cat > "$HOME/.config/wireplumber/wireplumber.conf.d/51-amd-hdmi-no-suspend.conf" <<'EOF'
-## Never suspend AMD HDMI/DisplayPort audio sinks after idle silence.
-## Prevents DisplayPort audio link dropouts on AMD Vega + MSI monitors.
-
-monitor.alsa.rules = [
-  {
-    matches = [
-      {
-        node.name = "~alsa_output\\.pci-.*\\.hdmi-.*"
-      }
-    ]
-    actions = {
-      update-props = {
-        session.suspend-timeout-seconds = 0
-      }
-    }
-  }
-]
-EOF
-  systemctl --user restart wireplumber >/dev/null 2>&1 || true
+  systemctl --user restart wireplumber
 fi
 
 echo "Setup complete. Reload Hyprland and restart the Omarchy shell."

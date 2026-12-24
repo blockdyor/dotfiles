@@ -23,7 +23,7 @@ No Rufus or Balena Etcher needed — use either:
 Power on the ThinkPad and press **`F1`** at the Lenovo logo to enter BIOS:
 
 1. **Security → Secure Boot → `Off`**
-   Required to boot the Omarchy installer ISO. *(Optional to re-enable after installation — see [Section 6](#6-optional-laptop-security).)*
+   Required to boot the Omarchy installer ISO. *(Optional to re-enable after installation — see [Optional Laptop Security](#optional-laptop-security).)*
 2. **Config → Power**
    - Intel Lunar Lake (`258V`) is S0ix (`s2idle`) only — there is no S3 (`deep`) or `Sleep State` option in BIOS.
    - Verify **CPU Power Management** is `Enable`, **Charge in Battery Mode** (Always On USB) is `Disable`, and **Wake on LAN** / **Wake on LAN from Dock** are `Disable` (or `ACOnly`) if you don't use wired Wake-on-LAN.
@@ -50,11 +50,19 @@ Power on the ThinkPad and press **`F1`** at the Lenovo logo to enter BIOS:
 
 ## 4. Restore the ThinkPad
 
-Follow the [README](../README.md) with `profile=thinkpad` on `main`. Install packages before optional setup to include hypridle and enable rounded corners.
+Follow the [README](../README.md) with `profile=thinkpad` on `main`. Run the [package installer](../README.md#optional-setup) for Hypridle and Tailscale. Optional setup enables rounded corners.
 
 ## 5. Check the ThinkPad profile
 
-The profile sets the internal display to 1.25 scale, enables natural scrolling, adjusts trackpad speed and uses a transparent bar. Omarchy handles the 5-minute screensaver and 10-minute lock. Hypridle adds suspend after 30 minutes. Test the lid on battery and external power. A connected USB-C hub can change how logind detects power.
+The profile sets the internal display to 1.25 scale, enables natural scrolling, adjusts trackpad speed and uses a transparent bar. Omarchy handles the 5-minute screensaver and 10-minute lock. Hypridle adds suspend after 30 minutes. Log out and back in after installation. Check that the linked layout has `screensaver=300` and `lock=600`, and that Hypridle is running. If the timers differ, check the [private layout](../README.md#private-settings) before relying on automatic locking.
+
+```bash
+readlink -f ~/.config/omarchy/shell.json
+jq '.idle' ~/.config/omarchy/shell.json
+pgrep -ax hypridle
+```
+
+Test the lid on battery and external power. A connected USB-C hub can change how logind detects power.
 
 ```bash
 omarchy powerprofiles set battery power-saver
@@ -85,7 +93,7 @@ sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=po
 - **Traveling:** Temporarily raise to 100% with `echo 100 | sudo tee /sys/class/power_supply/BAT0/charge_control_end_threshold`.
 
 ### Sleep Wakeup Tuning (Optional)
-Lunar Lake reaches its deepest `S0i2.2` sleep state out of the box (~0.25–0.45%/hr in `s2idle`). To prevent the unused wired Ethernet controller (`GLAN`) from staying armed to wake the laptop during sleep:
+If wired Ethernet wakes this laptop, verify the controller address with `lspci` before disabling its wake capability on this machine.
 ```bash
 sudo tee /etc/udev/rules.d/90-thinkpad-disable-wakeups.rules <<'EOF'
 # Prevent unused Intel Ethernet (GLAN) from waking ThinkPad T14 during s2idle
@@ -95,18 +103,21 @@ sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=pc
 ```
 *(For overnight or multi-day gaps with 0% drain, shut down instead of hibernating — cold boot on NVMe is fast and avoids double LUKS + lock-screen prompts.)*
 
-### YubiKey GPG Signing & GitHub CLI (Never Store Private Keys in Git)
+### Git signing
+
+For either computer with the YubiKey, keep the private key on the device.
 - Enable smartcard support: `sudo systemctl enable --now pcscd.socket`
 - Import your public key (`curl -s https://github.com/blockdyor.gpg | gpg --import` or via Kleopatra), verify the full fingerprint against your own record, then open **Kleopatra → Smartcards** (or run `gpg --card-status`) with the YubiKey plugged in to auto-generate stubs.
 - Authenticate GitHub CLI over HTTPS: `gh auth login`
 - Copy your KeePassXC database and pair Syncthing with your desktop.
-- Transfer AI coding-agent logins cleanly over SSH without exposing tokens in Git:
+- To copy agent accounts, run this on the source machine with the trusted destination SSH host.
   ```bash
-  omarchy agent account copy <ssh-host>
+  read -r -p "Destination SSH host: " host
+  omarchy agent account copy "$host"
   ```
 
 ### Optional Laptop Security
-- **Opportunistic DNS-over-TLS:** Add `/etc/systemd/resolved.conf.d/10-dot.conf` with `[Resolve]` / `DNSOverTLS=opportunistic` so local home LAN DNS still works while public Wi-Fi / fallback DNS encrypts queries automatically.
+- **Opportunistic DNS-over-TLS:** Add `/etc/systemd/resolved.conf.d/10-dot.conf` with `[Resolve]` / `DNSOverTLS=opportunistic` to try encrypted DNS when available. This mode permits fallback to unencrypted DNS.
 - **Secure Boot:** Optionally re-enable after installation with:
   ```bash
   omarchy setup security secure boot
@@ -117,4 +128,4 @@ sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=pc
 
 ## 7. Sync shared updates
 
-Follow [Everyday use](../README.md#everyday-use) on `main` with `profile=thinkpad`. Keep trackpad and display edits under `profiles/thinkpad/`.
+Follow [Sync changes](../README.md#sync-changes) on `main` with `profile=thinkpad`. Keep trackpad and display edits under `profiles/thinkpad/`.

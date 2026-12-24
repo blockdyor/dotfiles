@@ -59,8 +59,11 @@ Follow the [fresh install or existing checkout upgrade](../README.md) with `prof
 
 ## 4. Desktop-Only Hardware Tuning & Fixes
 
-### 1. Drives, I/O Schedulers & AMD HDMI Audio Keep-Alive
-The helper updates udev and fstab and moves Downloads to the external drive. Review the script and back up Downloads first. The migration restores the two UUID files. For a fresh install, check `lsblk -f` and save each filesystem UUID on its own line in `~/.config/dotfiles/wd-blue-uuid` and `~/.config/dotfiles/icy-box-uuid`. Confirm that both match the intended drives before running the helper.
+### Desktop drives
+
+The [drive helper](../scripts/setup-desktop-drives.sh) updates udev and fstab. Review it and back up those settings first. Check `lsblk -f` and confirm that `~/.config/dotfiles/wd-blue-uuid` and `~/.config/dotfiles/icy-box-uuid` each contain the correct filesystem UUID on its own line. [Legacy migration](../README.md#legacy-migration) can recover both files.
+
+Run the helper as your regular user. It requests sudo for system changes. By default Downloads stays in place.
 
 ```bash
 cd ~/dotfiles
@@ -72,25 +75,43 @@ What this configures:
   - Forces **`bfq`** scheduler on spinning HDDs (`rotational==1`) while keeping the Samsung 970 NVMe on **`kyber`**.
   - Sets `read_ahead_kb=4096` and clean suspend/wake/shutdown spin-down (`manage_system_start_stop=1`, `manage_shutdown=1`, `allow_restart=1`) for the **ICY BOX `152d:0569`** USB RAID 0 enclosure.
 - **`/etc/fstab` automounts:** Mounts `/mnt/wd-blue` and `/mnt/icy-box` on demand (`noatime,nofail,x-systemd.automount,x-gvfs-show`) so boot never stalls if the USB RAID is unplugged.
-- **Desktop-only Downloads redirection (`/mnt/icy-box/downloads`):** Sets `XDG_DOWNLOAD_DIR="/mnt/icy-box/downloads"`, symlinks `~/Downloads -> /mnt/icy-box/downloads`, and grants Hylki Flatpak `--filesystem=/mnt/icy-box/downloads` so Brave, Signal, Hylki, ZapFast, and all XDG/GTK/Qt apps save directly to the ICY BOX (never applied on laptops).
 - **AMD Vega DisplayPort/HDMI audio dropout fix:**
   - Installs `/etc/modprobe.d/90-amd-hdmi-audio.conf` (`options snd_hda_intel power_save=0 power_save_controller=N`) and `/etc/udev/rules.d/90-amd-hdmi-audio.rules` (`power/control="on"` for `1002:aaf8`).
   - Paired with `~/.config/wireplumber/wireplumber.conf.d/51-amd-hdmi-no-suspend.conf` (`session.suspend-timeout-seconds = 0`, installed by `restore.sh --profile desktop --setup`), this stops audio from dropping out on the MSI monitor's headphone jack after idle silence.
 
-### 2. AMD RX Vega GTK4 Renderer (`GSK_RENDERER=ngl`)
+### Optional Downloads redirection
+
+Close apps writing to Downloads and back up the directory. Connect the ICY BOX, check available space and resolve duplicate names in `/mnt/icy-box/downloads` first. The following command also runs the drive setup above.
+
+```bash
+cd ~/dotfiles
+./scripts/setup-desktop-drives.sh --downloads
+```
+
+The helper checks the mounted UUID and rejects conflicting names, including hidden files. It copies and verifies the data before saving the original directory under `~/Downloads.backup-*/Downloads` and linking `~/Downloads`. It then updates XDG and, when available, Hylki permissions and ZapFast settings.
+
+Check `readlink -f ~/Downloads` and `xdg-user-dir DOWNLOAD`. Both should report `/mnt/icy-box/downloads`. If interrupted, inspect both locations before retrying. To undo, save any new downloads, verify and unlink just the symlink, move the saved directory back, then restore the previous XDG, Hylki and ZapFast settings.
+
+### AMD RX Vega GTK4 Renderer (`GSK_RENDERER=ngl`)
 Applied by `./scripts/restore.sh --profile desktop --setup` whenever an AMD GPU (`0x1002`) is detected:
 - Sets `export GSK_RENDERER=ngl` in `~/.config/uwsm/env.d/90-amd-vega.conf` and applies it to the `co.hyprlab.Hylki` Flatpak.
-- Avoids GTK4 Vulkan renderer stutter on RX Vega and roughly halves Hylki's memory usage.
+- Check Hylki for smoother scrolling after signing back in.
 
-### 3. MSI MAG272CQR Display Settings (144 Hz, VRR/FreeSync Off)
-- **Use `143.97 Hz` (144 Hz)** in the top-bar Display widget (`omarchy.monitor`, saved per-machine in `~/.local/state/omarchy/monitors/settings` so laptops stay unaffected): `2560×1440 @ 165 Hz` saturates ~96% of DisplayPort 1.2 bandwidth and leaves a tiny vblank window on RX Vega, which can trigger brief black-screen re-syncs. Running at 144 Hz (~83% DP 1.2 load) eliminates the dropouts.
+### MSI MAG272CQR Display Settings (144 Hz, VRR/FreeSync Off)
+- This display showed brief black screens at 165 Hz. Select **2560×1440 at 143.97 Hz** in the top-bar Display widget. Check the active mode with `hyprctl monitors`. The selection is saved per machine.
 - **Keep VRR / FreeSync disabled** to prevent fullscreen brightness flicker. The [desktop profile](../profiles/desktop/.config/hypr/monitors.lua) sets `misc.vrr = 0` in Hyprland. Turn off FreeSync separately in the monitor menu. Run `hyprctl getoption misc:vrr` to confirm Hyprland reports `int: 0`.
 
-### 4. Power Profile & LAN Syncthing Firewall Rules
+### Power profile
 ```bash
 # Keep desktop CPU in performance mode
 omarchy powerprofiles set ac performance
+```
 
+### Optional Syncthing rules for this LAN
+
+Check the trusted interfaces and address ranges first. Narrow these examples to your network.
+
+```bash
 # Allow direct local LAN Syncthing sync/discovery through UFW (avoids slow public relays)
 sudo ufw allow in from 192.168.0.0/16 to any port 22000 proto tcp comment 'Syncthing LAN'
 sudo ufw allow in from 192.168.0.0/16 to any port 22000 proto udp comment 'Syncthing LAN QUIC'
@@ -100,9 +121,9 @@ sudo ufw allow in from fe80::/10 to any port 22000 proto udp comment 'Syncthing 
 sudo ufw allow in from fe80::/10 to any port 21027 proto udp comment 'Syncthing LAN discovery v6'
 ```
 
-### 5. Reload & Reboot
+### Reload & Reboot
 ```bash
-hyprctl reload && omarchy restart shell
+hyprctl reload && hyprctl configerrors && omarchy restart shell
 ```
 *(Reboot once after running `setup-desktop-drives.sh` so `snd_hda_intel` picks up the modprobe options cleanly.)*
 

@@ -7,6 +7,11 @@ set -euo pipefail
 #   HDDs, 4096 KiB readahead, and suspend/wake/shutdown spin-down for ICY BOX)
 # - Adds /mnt/wd-blue and /mnt/icy-box to /etc/fstab if those UUIDs are present
 
+case "$*" in
+  "") downloads=0 ;;
+  --downloads) downloads=1 ;;
+  *) echo "Usage: $0 [--downloads]" >&2; exit 2 ;;
+esac
 config="$HOME/.config/dotfiles"
 WD_BLUE_UUID=$(<"$config/wd-blue-uuid")
 ICY_BOX_UUID=$(<"$config/icy-box-uuid")
@@ -16,6 +21,10 @@ for uuid in "$WD_BLUE_UUID" "$ICY_BOX_UUID"; do
     exit 1
   fi
 done
+if (( downloads )) && ! blkid -U "$ICY_BOX_UUID" >/dev/null; then
+  echo "ICY BOX missing. Cannot redirect Downloads." >&2
+  exit 1
+fi
 if ! blkid -U "$WD_BLUE_UUID" >/dev/null && ! blkid -U "$ICY_BOX_UUID" >/dev/null; then
   echo "Neither configured drive is present. Skipping desktop tuning."
   exit 0
@@ -86,33 +95,11 @@ if (( fstab_changed == 1 )); then
   run_privileged systemctl restart 'mnt-wd\x2dblue.automount' 'mnt-icy\x2dbox.automount' 2>/dev/null || true
 fi
 
-# Desktop-only: point XDG Downloads, ~/Downloads, and Hylki Flatpak to ICY BOX
-if blkid -U "$ICY_BOX_UUID" >/dev/null 2>&1; then
+if (( downloads )); then
   ICY_DOWNLOADS="/mnt/icy-box/downloads"
-  # Trigger the automount, then verify the filesystem before moving user data.
-  ls -d /mnt/icy-box/. >/dev/null
-  if [[ $(findmnt -rn -T /mnt/icy-box -o UUID) != "$ICY_BOX_UUID" ]]; then
-    echo "Unexpected filesystem at /mnt/icy-box. Downloads unchanged." >&2
-    exit 1
-  fi
-  mkdir -p "$ICY_DOWNLOADS"
+  python3 "$(dirname "${BASH_SOURCE[0]}")/downloads.py"
   if command -v xdg-user-dirs-update >/dev/null 2>&1; then
     xdg-user-dirs-update --set DOWNLOAD "$ICY_DOWNLOADS"
-  fi
-  if [[ -L "$HOME/Downloads" ]]; then
-    if [[ "$(readlink -f "$HOME/Downloads")" != "$ICY_DOWNLOADS" ]]; then
-      ln -sfn "$ICY_DOWNLOADS" "$HOME/Downloads"
-    fi
-  elif [[ -d "$HOME/Downloads" ]]; then
-    shopt -s dotglob nullglob
-    existing=("$HOME/Downloads"/*)
-    if (( ${#existing[@]} > 0 )); then
-      mv -n "${existing[@]}" "$ICY_DOWNLOADS/"
-    fi
-    shopt -u dotglob nullglob
-    rmdir "$HOME/Downloads" && ln -s "$ICY_DOWNLOADS" "$HOME/Downloads"
-  elif [[ ! -e "$HOME/Downloads" ]]; then
-    ln -s "$ICY_DOWNLOADS" "$HOME/Downloads"
   fi
   if command -v flatpak >/dev/null 2>&1 && flatpak info --user co.hyprlab.Hylki >/dev/null 2>&1; then
     flatpak override --user --filesystem="$ICY_DOWNLOADS" co.hyprlab.Hylki

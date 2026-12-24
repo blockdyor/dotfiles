@@ -16,13 +16,13 @@ ignore_file="$stage/ignore"
   if compgen -G "/usr/share/omarchy/install/omarchy-*.packages" >/dev/null; then
     grep -hvE '^\s*(#|$)' /usr/share/omarchy/install/omarchy-*.packages
   fi
+  cat "$PKG_DIR/pkglist-thinkpad.txt"
   cat <<'EOF'
 amd-ucode
 base
 btrfs-progs
 efibootmgr
 gst-plugin-pipewire
-hypridle
 intel-ucode
 libpulse
 limine
@@ -42,7 +42,6 @@ pipewire-jack
 pipewire-pulse
 sddm
 sudo
-tailscale
 udiskie
 xorg-xsetroot
 zram-generator
