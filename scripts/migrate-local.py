@@ -53,6 +53,12 @@ if args.profile == "desktop":
             save("desktop/.config/dotfiles/" + key.lower().replace("_", "-") + "-uuid", uuid[1] + "\n")
 
 shell = ".config/omarchy/shell.json"
-settings = json.loads(old("omarchy/" + shell))
-if any(item.get("birthYear") for item in settings["bar"]["layout"]["center"]):
-    save(args.profile + "/" + shell, json.dumps(settings, indent=2, ensure_ascii=False) + "\n")
+# Recover just the private clock value. The selected profile owns idle and widgets.
+previous = json.loads(old("omarchy/" + shell))
+for item in previous["bar"]["layout"]["center"]:
+    if item.get("id") == "omarchy.clock" and item.get("birthYear"):
+        settings = json.loads((root / "profiles" / args.profile / shell).read_text())
+        clock = next(w for w in settings["bar"]["layout"]["center"] if w["id"] == "omarchy.clock")
+        clock["birthYear"] = item["birthYear"]
+        save(args.profile + "/" + shell, json.dumps(settings, indent=2, ensure_ascii=False) + "\n")
+        break

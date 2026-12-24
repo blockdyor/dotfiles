@@ -2,18 +2,18 @@
 
 [![SonarCloud Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=blockdyor_dotfiles&metric=alert_status)](https://sonarcloud.io/dashboard?id=blockdyor_dotfiles)
 
-Both computers use `main`. GNU Stow links individual files into the home directory. The profile selects the Hyprland input, display, autostart, idle and Omarchy shell settings.
+Both machines use `main`. GNU Stow links individual files into your home directory. Keep the checkout at `~/dotfiles` because the user services run scripts there.
 
-| Profile | Display and input | Idle behaviour |
+| Profile and setup guide | Desktop settings | Idle behaviour |
 | --- | --- | --- |
-| `desktop` | External monitor at scale 1, opaque bar and MV7+ controls | Desktop lock and screensaver timers are set to 999999 seconds |
-| `thinkpad` | eDP-1 at scale 1.25, natural scrolling and accelerated trackpad | Screensaver after 5 minutes, lock after 10, suspend after 30 |
+| [desktop](docs/desktop-z370p-d3-i3-8300-rx-vega.md) | Scale 1, VRR off, opaque bar, MV7+ controls | Screensaver and lock after 999999 seconds, about 11.6 days |
+| [thinkpad](docs/thinkpad-t14-setup.md) | Scale 1.25, natural scrolling, glassy bar, Tailscale widget | Screensaver after 5 minutes, lock after 10, suspend after 30 with Hypridle running |
 
-See the [desktop guide](docs/desktop-z370p-d3-i3-8300-rx-vega.md) and [ThinkPad guide](docs/thinkpad-t14-setup.md) for machine setup.
+Already using profiles? [Sync changes](#sync-changes). For a checkout that predates profiles, [save the old revision](#legacy-migration) before pulling.
 
 ## Fresh install
 
-Clone into `~/dotfiles`. The user services reference this path. Choose one profile and preview the links.
+On Omarchy, choose this machine's profile and preview the links.
 
 ```bash
 omarchy pkg add stow python
@@ -21,94 +21,89 @@ git clone https://github.com/blockdyor/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 profile=desktop  # or thinkpad
 ./scripts/restore.sh --profile "$profile" --dry-run
-./scripts/restore.sh --profile "$profile" --backup
 ```
 
-By default the script only links files. It stops before replacing conflicting paths unless you pass `--backup`. Backups keep their home-relative paths in a timestamped directory under `~/.local/state/dotfiles/backups/`. A failed Stow operation restores the displaced files. To recover a file manually, unlink its new symlink first and move the saved entry back to its original location. Relative symlinks in a backup resolve correctly once returned there.
+Review the output, then run `./scripts/restore.sh --profile "$profile" --backup` in the same terminal. Restore stops on conflicts unless you request backups. Packages and system changes are [separate steps](#optional-setup).
 
-Configure the Git email for signed commits on a fresh machine. Use an address verified by GitHub and available on your key.
+Log out and back in after first setup so startup applications run. Check `hyprctl configerrors` and `jq '.idle' ~/.config/omarchy/shell.json`. On the ThinkPad, expect `screensaver=300` and `lock=600`. Check [private settings](#private-settings) if they differ.
+
+## Sync changes
+
+Edit linked files in place. If an app replaces a symlink, compare the live file with its repository copy and save the edits you want before relinking. Review `git status --short`, `git diff` and `git diff --cached` before committing.
+
+On the other machine, start from a clean checkout and choose its own profile.
+
+```bash
+cd ~/dotfiles
+profile=desktop  # or thinkpad
+git pull --ff-only &&
+  ./scripts/restore.sh --profile "$profile" --dry-run
+```
+
+Review changed paths and idle warnings. Run `./scripts/restore.sh --profile "$profile"`, adding `--backup` to accept replacements and retire old links. Then run `hyprctl reload && hyprctl configerrors`.
+
+**Recovery.** Restore records managed paths in `~/.local/state/dotfiles/links.json`. Removed files are retired only if their links still point directly at this checkout. Backup directories under `~/.local/state/dotfiles/backups/` preserve home-relative paths. Failed Stow operations roll back displaced files. To recover a file manually, verify and unlink the new symlink, then move the saved entry back to its original path.
+
+## Optional setup
+
+Review [the package lists](packages/) first, especially foreign packages and plugin sources. Run in a terminal to answer Omarchy's trust prompt. The installer adds official packages, AUR packages, plugins and Flatpaks. Only the ThinkPad adds Hypridle and Tailscale. Install DeckCraft through ArtCraft.
+
+```bash
+cd ~/dotfiles
+profile=desktop  # or thinkpad
+./scripts/install-packages.sh "$profile" &&
+  ./scripts/restore.sh --profile "$profile" --setup --dry-run
+```
+
+After reviewing the preview, run `./scripts/restore.sh --profile "$profile" --setup`. Setup applies the wallpaper, removes Superwhisper and selected launchers, copies Folio plugins, refreshes MIME entries, enables maintenance timers and masks two user services. It sets rounded corners on the ThinkPad and configures GTK, Hylki and HDMI audio on AMD desktops.
+
+**Link backups cannot undo all setup changes.** [Drive configuration and Downloads redirection](docs/desktop-z370p-d3-i3-8300-rx-vega.md#desktop-drives) require separate commands. Additional package removal runs without confirmation. Review [the removal list](packages/pkglist-drop.txt) before running `xargs -r -a packages/pkglist-drop.txt omarchy pkg drop`.
+
+## Private settings
+
+The shared Git config signs commits and tags. Use a verified address on your signing key. See [YubiKey setup](docs/thinkpad-t14-setup.md#git-signing) for either machine.
 
 ```bash
 git config --file ~/.config/git/identity.local user.email 'YOUR_VERIFIED_EMAIL'
 gh auth login
 ```
 
-## Upgrade from the old layout
+Back up the ignored `local/` directory separately. Keep keys, tokens and credentials outside the checkout. Use unique home-relative paths and rerun restore after adding files.
 
-Start with a clean working tree. Save any local edits first, including untracked launchers. On the ThinkPad set `profile=thinkpad` before the switch.
-
-```bash
-cd ~/dotfiles
-git status --short
-profile=desktop  # or thinkpad
-previous=$(git rev-parse HEAD)
-git fetch origin
-git switch main
-git merge --ff-only origin/main
-python3 scripts/migrate-local.py "$profile" "$previous"
-./scripts/restore.sh --profile "$profile" --dry-run
-./scripts/restore.sh --profile "$profile" --backup
-hyprctl reload && hyprctl configerrors
-```
-
-The one-time migration reads a trusted pre-profile revision. It recovers your Git email, LAN launchers, CasaOS service name, desktop filesystem UUIDs and personalized clock into the ignored `local/` directory. It keeps existing private files. Back up this directory separately. The migration does not rewrite Git history.
-
-## Optional packages and system settings
-
-Read the lists in `packages/` before installing. The installer adds official packages, AUR packages, shell plugins and Flatpaks. It adds hypridle and tailscale on the ThinkPad. Install DeckCraft through ArtCraft. Check other foreign packages for AUR availability before restoring.
-
-```bash
-./scripts/install-packages.sh "$profile"
-./scripts/restore.sh --profile "$profile" --setup --dry-run
-./scripts/restore.sh --profile "$profile" --setup
-```
-
-Run setup after installing Hylki so the AMD renderer override can apply. Setup also applies the wallpaper, removes Superwhisper and selected stock launchers, refreshes MIME entries, copies Folio plugins, enables maintenance timers and masks the fcitx5 and browser prewarm user services. It sets rounded corners on the ThinkPad. On the AMD desktop it configures GTK and HDMI audio. These system and app changes are separate from the Stow backup. The drive helper is a separate manual step in the desktop guide.
-
-To remove additional stock packages, review `packages/pkglist-drop.txt` first. The removal runs without confirmation.
-
-```bash
-xargs -r -a packages/pkglist-drop.txt omarchy pkg drop
-```
-
-## Layout and local settings
-
-| Directory | Contents |
+| Path under `local/` | Purpose |
 | --- | --- |
-| `profiles/{desktop,thinkpad}` | Machine-specific Hyprland files and shell layout |
-| `hypr`, `omarchy` | Shared bindings, appearance, hooks, menu, branding and templates |
-| `shell`, `git`, `terminals` | Bash, Zsh, Starship, Git, terminal emulators and tmux |
-| `tools`, `nvim`, `webapps` | User services, app settings, Neovim, MIME associations, launchers and icons |
-| `folio-plugins` | Folder icons and SMB discovery, copied as real files for Folio |
-| `local/common`, `local/<profile>` | Ignored Stow packages using paths relative to home |
+| `common/.config/git/identity.local` | Git email if managed through Stow |
+| `common/.local/share/applications/` | LAN launchers |
+| `common/.config/dotfiles/casaos-service` | Optional mDNS name for Folio |
+| `desktop/.config/dotfiles/{wd-blue,icy-box}-uuid` | One filesystem UUID per file |
+| `<profile>/.config/omarchy/shell.json` | **Replaces the entire profile layout, including idle timers** |
 
-Private files should have unique paths. One override is supported. A private `local/<profile>/.config/omarchy/shell.json` replaces that profile's entire public layout, so review future bar changes manually. Keep private keys, tokens and credentials outside this repository. The public Git config contains a signing key ID. Git also records the author email in commit metadata.
+Check `readlink -f ~/.config/omarchy/shell.json` after upgrades. For a stale override, back it up, start from the current profile's JSON and transfer the personal clock fields and any other deliberate edits into the private copy.
 
-## Everyday use
+## Legacy migration
 
-Edit a linked file in place, then review the diff. If a GUI replaces a link, compare the regular file with its repository copy before restoring the link with `--backup`. Copy the changes you want into the correct package first. New web launchers and icons go under `webapps/.local/share/` or the private equivalent. Quote URLs in desktop Exec lines.
+<details>
+<summary>Upgrade a trusted checkout from before profiles existed</summary>
+
+Save local edits and untracked launchers first. Check `git status --short` and stop if the tree is dirty.
 
 ```bash
 cd ~/dotfiles
-./scripts/export-lists.sh
-git status --short
-git diff
-# Stage the intended paths, then check the staged changes.
-git diff --cached
+profile=desktop  # or thinkpad
+previous=$(git rev-parse HEAD) &&
+  git fetch origin &&
+  git switch main &&
+  git merge --ff-only origin/main &&
+  python3 scripts/migrate-local.py "$profile" "$previous" &&
+  ./scripts/restore.sh --profile "$profile" --dry-run
 ```
 
-Export requires pacman and Flatpak. It stages all four lists before replacing files and refuses to empty an existing list. Review plugin URLs and foreign packages before committing.
+Migration recovers the email, LAN launchers, CasaOS service name and desktop UUIDs. A personalized clock contributes only its birth year to a copy of the selected profile. Existing private files are preserved. Inspect `local/` and the preview before running `./scripts/restore.sh --profile "$profile" --backup`. Git history remains unchanged.
 
-On the other machine, with a clean working tree, run the following using its profile.
+</details>
 
-```bash
-git pull --ff-only
-./scripts/restore.sh --profile "$profile"
-hyprctl reload && hyprctl configerrors
-```
+## Maintenance and checks
 
-The weekly user timer prunes unused uv and Flatpak data, verifies npm's cache and refreshes ArtCraft MIME entries. The path watcher also refreshes entries after upgrades. Manual `./scripts/maintenance.sh` keeps three cached package versions and asks before reviewing orphan removal.
-
-## Checks
-
-Run `python3 tests/check.py` with Stow, ShellCheck, Lua, desktop-file-utils and Git installed. The checks use a temporary home for link and export tests, scan tracked files for common credential patterns and validate scripts, JSON and desktop entries. GitHub Actions runs them on pushes and pull requests.
+- Use `./scripts/export-lists.sh` with pacman and Flatpak to refresh four shared lists. Review all changes for machine-specific differences. Edit [ThinkPad packages](packages/pkglist-thinkpad.txt) separately.
+- Weekly maintenance prunes unused uv and Flatpak data, verifies npm's cache and refreshes ArtCraft MIME entries. The path watcher also refreshes entries after upgrades. Manual `./scripts/maintenance.sh` keeps three cached package versions and asks before reviewing orphans.
+- Run `python3 tests/check.py` with Git, Stow, ShellCheck, Lua and desktop-file-utils installed. GitHub Actions runs the same offline checks on pushes and pull requests.

@@ -7,11 +7,23 @@ case "${1:-}" in
   *) echo "Usage: $0 desktop|thinkpad" >&2; exit 2 ;;
 esac
 xargs -r -a packages/pkglist-official.txt omarchy pkg add
-if [[ $profile == thinkpad ]]; then omarchy pkg add hypridle tailscale; fi
+if [[ $profile == thinkpad ]]; then
+  xargs -r -a packages/pkglist-thinkpad.txt omarchy pkg add
+fi
 xargs -r -a packages/pkglist-aur.txt omarchy pkg aur add
-while read -r url; do
-  if [[ -n "$url" ]]; then omarchy plugin add "$url"; fi
-done < packages/omarchy-plugins.txt
+# Leave stdin connected to the terminal for Omarchy's trust prompt.
+while IFS= read -r url <&3; do
+  [[ -n "$url" ]] || continue
+  for plugin in "$HOME/.config/omarchy/plugins"/*/; do
+    [[ -e "$plugin/.git" && -f "$plugin/manifest.json" ]] || continue
+    origin=$(git -C "$plugin" remote get-url origin 2>/dev/null) || continue
+    if [[ ${origin%.git} == "${url%.git}" ]]; then
+      echo "Already installed: $url"
+      continue 2
+    fi
+  done
+  omarchy plugin add "$url"
+done 3< packages/omarchy-plugins.txt
 while read -r scope src ref; do
   [[ -n "$scope" ]] || continue
   if [[ "$src" == flathub ]]; then

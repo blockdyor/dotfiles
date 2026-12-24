@@ -2,7 +2,6 @@
 set -euo pipefail
 
 # Routine Arch/Omarchy maintenance:
-# - Ensure weekly paccache.timer and fstrim.timer are enabled
 # - Prune old pacman package archives and orphaned packages
 # - Prune unused developer cache entries
 # - Refresh ArtCraft desktop entry MimeType= declarations
@@ -25,23 +24,6 @@ run_privileged() {
 }
 
 if (( USER_ONLY == 0 )); then
-  echo "Checking maintenance timers..."
-  timers_to_enable=()
-  for timer in paccache.timer fstrim.timer; do
-    if systemctl list-unit-files "$timer" >/dev/null 2>&1; then
-      if ! systemctl is-enabled "$timer" >/dev/null 2>&1; then
-        timers_to_enable+=("$timer")
-      fi
-    fi
-  done
-
-  if (( ${#timers_to_enable[@]} > 0 )); then
-    echo "Enabling timers: ${timers_to_enable[*]}"
-    run_privileged systemctl enable --now "${timers_to_enable[@]}"
-  else
-    echo "Timers already enabled (paccache.timer, fstrim.timer)."
-  fi
-
   if command -v paccache >/dev/null 2>&1; then
     echo "Pruning pacman package cache (keeping 3 versions)..."
     run_privileged paccache -rk3 || true

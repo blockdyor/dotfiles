@@ -1,0 +1,9 @@
+hypr/.config/hypr/autostart.conf
+nvim/.config/nvim/lua/plugins/example.lua
+omarchy/.config/omarchy/hooks/battery-low.d/play-warning-sound.sample
+omarchy/.config/omarchy/hooks/font-set.d/show-font-notification.sample
+omarchy/.config/omarchy/hooks/post-boot.d/weather.sample
+omarchy/.config/omarchy/hooks/post-update.d/show-update-notification.sample
+omarchy/.config/omarchy/hooks/pre-refresh-pacman.d/add-custom-repo.sample
+omarchy/.config/omarchy/hooks/theme-set.d/show-theme-notification.sample
+omarchy/.config/omarchy/themed/alacritty.toml.tpl.sample

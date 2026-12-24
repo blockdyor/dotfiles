@@ -5,6 +5,7 @@
 *.swo
 *~
 .DS_Store
+__pycache__/
 
 # Private Stow package, export staging and local overrides
 /local/
